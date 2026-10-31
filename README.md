@@ -1,1 +1,1 @@
-tim pengembang
+tim pengembang IT
