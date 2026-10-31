@@ -7,3 +7,4 @@ backend/.env
 Thumbs.db
 .idea/
 .vscode/
+.zed/
