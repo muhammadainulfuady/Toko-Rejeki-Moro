@@ -1,0 +1,9 @@
+# Jangan commit file .env asli ke GitHub (gunakan .env.example sebagai template tim)
+.env
+backend/.env
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

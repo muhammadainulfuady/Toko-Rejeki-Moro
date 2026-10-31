@@ -1,0 +1,52 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Toko Rejeki Moro REST API",
+    "description": "Dokumentasi Spesifikasi REST API Backend PHP Native (JSON Response)",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost/TokoRejekiMoro/backend",
+      "description": "Local Server (XAMPP / Laragon)"
+    }
+  ],
+  "paths": {
+    "/api/auth/login.php": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login pengguna",
+        "responses": {
+          "200": { "description": "Login berhasil (return JSON)" }
+        }
+      }
+    },
+    "/api/produk/list.php": {
+      "get": {
+        "tags": ["Produk"],
+        "summary": "Ambil daftar seluruh produk",
+        "responses": {
+          "200": { "description": "Daftar produk berhasil diambil (return JSON)" }
+        }
+      }
+    },
+    "/api/produk/tambah.php": {
+      "post": {
+        "tags": ["Produk"],
+        "summary": "Tambah produk baru",
+        "responses": {
+          "201": { "description": "Produk berhasil ditambahkan (return JSON)" }
+        }
+      }
+    },
+    "/api/transaksi/checkout.php": {
+      "post": {
+        "tags": ["Transaksi"],
+        "summary": "Simpan transaksi penjualan baru",
+        "responses": {
+          "201": { "description": "Transaksi berhasil disimpan (return JSON)" }
+        }
+      }
+    }
+  }
+}
