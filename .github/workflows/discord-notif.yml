@@ -24,7 +24,6 @@ jobs:
           DISCORD_GITHUB_WEBHOOK: ${{ secrets.DISCORD_GITHUB_WEBHOOK }}
           DISCORD_BOARD_WEBHOOK: ${{ secrets.DISCORD_BOARD_WEBHOOK }}
           EVENT_NAME: ${{ github.event_name }}
-          EVENT_PATH: ${{ github.event_path }}
           ACTOR: ${{ github.actor }}
           REPO: ${{ github.repository }}
         run: |
@@ -34,7 +33,7 @@ jobs:
           import urllib.request
 
           event_name = os.environ.get("EVENT_NAME", "")
-          event_path = os.environ.get("EVENT_PATH", "")
+          event_path = os.environ.get("EVENT_PATH") or os.environ.get("GITHUB_EVENT_PATH", "")
           actor = os.environ.get("ACTOR", "github-user")
           repo = os.environ.get("REPO", "")
           token = os.environ.get("GITHUB_TOKEN", "")
