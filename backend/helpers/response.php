@@ -1,0 +1,56 @@
+<?php
+/**
+ * Helper Standar Response JSON & CORS
+ * Toko Rejeki Moro Backend
+ * 
+ * Format Standar Konsisten:
+ * {
+ *   "status": "OK" / "error",
+ *   "code": 200 / 400 / 401 / 404 / 409 / 500,
+ *   "message": "Pesan status...",
+ *   "data": { ... } / null
+ * }
+ */
+
+// Izinkan CORS untuk Swagger UI & Frontend
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Credentials: true");
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+header("Content-Type: application/json; charset=UTF-8");
+
+// Tangani Preflight Request dari Browser (OPTIONS)
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit();
+}
+
+/**
+ * Mengirimkan response JSON terstandar
+ * 
+ * @param string $status "OK" atau "error"
+ * @param int $code HTTP Status Code
+ * @param string $message Keterangan hasil eksekusi
+ * @param mixed $data Data objek/array jika OK, atau null jika error
+ */
+function sendResponse($status, $code, $message, $data = null) {
+    http_response_code($code);
+    echo json_encode([
+        'status'  => $status,
+        'code'    => $code,
+        'message' => $message,
+        'data'    => ($status === 'OK') ? $data : null
+    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit();
+}
+
+/**
+ * Mengambil body JSON dari request (php://input)
+ * 
+ * @return array
+ */
+function getJsonInput() {
+    $raw = file_get_contents('php://input');
+    $data = json_decode($raw, true);
+    return is_array($data) ? $data : [];
+}

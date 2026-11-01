@@ -1,0 +1,9 @@
+# Router Rewrite Rules untuk Apache XAMPP
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Lewati file dan folder nyata (misal docs, uploads)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    # Arahkan semua request lainnya ke index.php
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
