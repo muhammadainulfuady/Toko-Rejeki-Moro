@@ -1,0 +1,52 @@
+import { clearSession } from './session.js'
+
+// Alamat dasar API. Default memakai alamat relatif supaya lewat proxy Vite
+// (lihat vite.config.js), sehingga cookie sesi backend ikut terkirim tanpa
+// masalah CORS. Untuk deploy, isi VITE_API_URL di file .env frontend.
+const BASE = import.meta.env.VITE_API_URL ?? '/app/v1'
+
+// Semua endpoint backend membalas dengan bentuk yang sama:
+// { status: 'OK' | 'error', code, message, data }
+// Fungsi ini mengembalikan `data` kalau sukses, dan melempar Error(message)
+// kalau gagal, jadi di halaman cukup pakai try/catch.
+export async function api(path, { method = 'GET', body } = {}) {
+  let res
+  try {
+    res = await fetch(BASE + path, {
+      method,
+      credentials: 'include', // kirim cookie sesi PHP
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw new Error('Tidak bisa terhubung ke server. Pastikan backend sudah berjalan.')
+  }
+
+  let json = null
+  try {
+    json = await res.json()
+  } catch {
+    // bukan JSON
+  }
+
+  if (!json) {
+    throw new Error(
+      res.status >= 500
+        ? 'Server backend tidak merespons. Pastikan backend sudah berjalan.'
+        : `Respons server tidak valid (HTTP ${res.status})`,
+    )
+  }
+
+  if (json.status !== 'OK') {
+    // Sesi habis di endpoint biasa -> bersihkan data login dan kembali ke halaman login
+    if (res.status === 401 && !path.startsWith('/auth/')) {
+      clearSession()
+      window.location.assign('/login')
+    }
+    const err = new Error(json.message || 'Terjadi kesalahan')
+    err.status = res.status
+    throw err
+  }
+
+  return json.data
+}
