@@ -2,49 +2,387 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Toko Rejeki Moro REST API",
-    "description": "Dokumentasi Spesifikasi REST API Backend PHP Native (JSON Response)",
+    "description": "Dokumentasi API Contract Backend PHP Native — Toko Rejeki Moro.\n\n**Standar Format Response JSON:**\n- `status`: `\"OK\"` atau `\"error\"`\n- `code`: Kode HTTP (`200`, `201`, `400`, `401`, `404`, `409`, `500`)\n- `message`: Pesan informasi hasil eksekusi\n- `data`: Objek/array data hasil response (bernilai `null` jika `error`)",
     "version": "1.0.0"
   },
   "servers": [
     {
-      "url": "http://localhost/TokoRejekiMoro/backend",
-      "description": "Local Server (XAMPP / Laragon)"
+      "url": "http://localhost:8000/app/v1",
+      "description": "Local Development Server (php -S localhost:8000 index.php)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "PPL-01 Registrasi Dan Login",
+      "description": "Endpoint autentikasi pengguna (Tabel `pengguna` — Issue #5 / PPL-01)"
     }
   ],
   "paths": {
-    "/api/auth/login.php": {
+    "/auth/register": {
       "post": {
-        "tags": ["Auth"],
-        "summary": "Login pengguna",
+        "tags": ["PPL-01 Registrasi Dan Login"],
+        "summary": "Registrasi akun pengguna baru (PPL-01)",
+        "description": "Mendaftarkan akun Pembeli baru menggunakan `nama`, `no_whatsapp`, dan `password`. Secara otomatis menetapkan `peran` menjadi `Pembeli`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              },
+              "example": {
+                "nama": "Budi Santoso",
+                "no_whatsapp": "081234567890",
+                "password": "rahasia123"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Login berhasil (return JSON)" }
+          "201": {
+            "description": "Registrasi berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "example": {
+                  "status": "OK",
+                  "code": 201,
+                  "message": "Registrasi berhasil, silakan login",
+                  "data": {
+                    "id_pengguna": 2,
+                    "nama": "Budi Santoso",
+                    "no_whatsapp": "081234567890",
+                    "peran": "Pembeli"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi gagal (ada field kosong)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 400,
+                  "message": "Nama, nomor WhatsApp, dan password wajib diisi",
+                  "data": null
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nomor WhatsApp sudah terdaftar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 409,
+                  "message": "Nomor WhatsApp sudah terdaftar",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server / database",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 500,
+                  "message": "Terjadi kesalahan pada server",
+                  "data": null
+                }
+              }
+            }
+          }
         }
       }
     },
-    "/api/produk/list.php": {
+    "/auth/login": {
+      "post": {
+        "tags": ["PPL-01 Registrasi Dan Login"],
+        "summary": "Login pengguna Penjual / Pembeli (PPL-01)",
+        "description": "Autentikasi pengguna menggunakan `no_whatsapp` dan `password`. Mengembalikan data pengguna beserta `peran` (`Penjual` atau `Pembeli`).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "example": {
+                "no_whatsapp": "081234567890",
+                "password": "rahasia123"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "example": {
+                  "status": "OK",
+                  "code": 200,
+                  "message": "Login berhasil",
+                  "data": {
+                    "id_pengguna": 2,
+                    "nama": "Budi Santoso",
+                    "no_whatsapp": "081234567890",
+                    "peran": "Pembeli"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input tidak lengkap",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 400,
+                  "message": "Nomor WhatsApp dan password wajib diisi",
+                  "data": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Password salah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 401,
+                  "message": "Password yang Anda masukkan salah",
+                  "data": null
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun tidak terdaftar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 404,
+                  "message": "Nomor WhatsApp tidak terdaftar",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server / database",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 500,
+                  "message": "Terjadi kesalahan pada server",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
       "get": {
-        "tags": ["Produk"],
-        "summary": "Ambil daftar seluruh produk",
+        "tags": ["PPL-01 Registrasi Dan Login"],
+        "summary": "Cek sesi login & hak akses peran saat ini (PPL-01)",
+        "description": "Mengambil data pengguna yang sedang aktif login di session PHP beserta `peran` (`Penjual` / `Pembeli`).",
         "responses": {
-          "200": { "description": "Daftar produk berhasil diambil (return JSON)" }
+          "200": {
+            "description": "Sesi aktif ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "example": {
+                  "status": "OK",
+                  "code": 200,
+                  "message": "Sesi pengguna aktif",
+                  "data": {
+                    "id_pengguna": 2,
+                    "nama": "Budi Santoso",
+                    "no_whatsapp": "081234567890",
+                    "peran": "Pembeli"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login / sesi berakhir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 401,
+                  "message": "Belum login, silakan login terlebih dahulu",
+                  "data": null
+                }
+              }
+            }
+          }
         }
       }
     },
-    "/api/produk/tambah.php": {
+    "/auth/logout": {
       "post": {
-        "tags": ["Produk"],
-        "summary": "Tambah produk baru",
+        "tags": ["PPL-01 Registrasi Dan Login"],
+        "summary": "Logout pengguna (PPL-01)",
+        "description": "Menghapus sesi login pengguna yang sedang aktif.",
         "responses": {
-          "201": { "description": "Produk berhasil ditambahkan (return JSON)" }
+          "200": {
+            "description": "Logout berhasil",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "OK",
+                  "code": 200,
+                  "message": "Logout berhasil",
+                  "data": null
+                }
+              }
+            }
+          }
         }
       }
-    },
-    "/api/transaksi/checkout.php": {
-      "post": {
-        "tags": ["Transaksi"],
-        "summary": "Simpan transaksi penjualan baru",
-        "responses": {
-          "201": { "description": "Transaksi berhasil disimpan (return JSON)" }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["nama", "no_whatsapp", "password"],
+        "properties": {
+          "nama": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "no_whatsapp": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["no_whatsapp", "password"],
+        "properties": {
+          "no_whatsapp": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "UserData": {
+        "type": "object",
+        "properties": {
+          "id_pengguna": {
+            "type": "integer",
+            "example": 2
+          },
+          "nama": {
+            "type": "string",
+            "example": "Budi Santoso"
+          },
+          "no_whatsapp": {
+            "type": "string",
+            "example": "081234567890"
+          },
+          "peran": {
+            "type": "string",
+            "enum": ["Penjual", "Pembeli"],
+            "example": "Pembeli"
+          }
+        }
+      },
+      "SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "OK"
+          },
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "message": {
+            "type": "string",
+            "example": "Berhasil"
+          },
+          "data": {
+            "$ref": "#/components/schemas/UserData"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "code": {
+            "type": "integer",
+            "example": 404
+          },
+          "message": {
+            "type": "string",
+            "example": "Terjadi kesalahan"
+          },
+          "data": {
+            "type": "object",
+            "nullable": true,
+            "example": null
+          }
         }
       }
     }
