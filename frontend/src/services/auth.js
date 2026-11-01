@@ -1,62 +1,59 @@
-// DATA DUMMY SEMENTARA.
-// Backend (fungsi auth & role) dikerjakan orang lain. Selama API belum siap,
-// akun disimpan di localStorage browser. Nanti cukup ganti isi fungsi
-// register() dan login() dengan fetch ke API asli. Bentuk datanya dibuat
-// sama dengan yang diharapkan dari API: { token, role, nama }.
+import { api } from './api.js'
+import { clearSession, getSession, saveSession } from './session.js'
 
-const USERS_KEY = 'dummy_users'
-const SESSION_KEY = 'session'
+// Tetap diekspor dari sini supaya import lama (Navbar, ProtectedRoute) tidak berubah.
+export { getSession }
 
-// Akun penjual contoh untuk mencoba tampilan admin.
-const SEED_USERS = [
-  { nama: 'Admin Toko', wa: '080000000000', password: 'admin12345', role: 'penjual' },
-]
+// Backend menyimpan peran sebagai 'Penjual' / 'Pembeli'.
+// Frontend memakai huruf kecil ('penjual' / 'pembeli') di ProtectedRoute dan Navbar.
+const toRole = (peran) => String(peran).toLowerCase()
 
-function readUsers() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(USERS_KEY))
-    return Array.isArray(saved) ? saved : SEED_USERS
-  } catch {
-    return SEED_USERS
-  }
-}
-
-function writeUsers(users) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users))
-}
-
-const wait = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms))
-
+// POST /auth/register  (backend membaca: nama, no_whatsapp, password)
 export async function register({ nama, wa, password }) {
-  await wait()
-  const users = readUsers()
-  if (users.some((u) => u.wa === wa)) {
-    throw new Error('Nomor WhatsApp sudah terdaftar')
-  }
-  // Pendaftar baru selalu Pembeli. Role Penjual tidak bisa dipilih dari form.
-  writeUsers([...users, { nama, wa, password, role: 'pembeli' }])
-  return { nama, role: 'pembeli' }
+  const data = await api('/auth/register', {
+    method: 'POST',
+    body: { nama, no_whatsapp: wa, password },
+  })
+  // Pendaftar baru selalu Pembeli. Peran Penjual tidak bisa dipilih dari form.
+  return { nama: data.nama, role: toRole(data.peran) }
 }
 
+// POST /auth/login  (backend membaca: no_whatsapp, password)
 export async function login({ wa, password }) {
-  await wait()
-  const user = readUsers().find((u) => u.wa === wa && u.password === password)
-  if (!user) {
-    throw new Error('Nomor WhatsApp atau kata sandi salah')
+  const data = await api('/auth/login', {
+    method: 'POST',
+    body: { no_whatsapp: wa, password },
+  })
+  const session = {
+    id: data.id_pengguna,
+    nama: data.nama,
+    wa: data.no_whatsapp,
+    role: toRole(data.peran),
   }
-  const session = { token: `dummy-token-${Date.now()}`, role: user.role, nama: user.nama }
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+  saveSession(session)
   return session
 }
 
-export function getSession() {
+// POST /auth/logout  (menghapus sesi di backend, lalu data login di browser)
+export async function logout() {
   try {
-    return JSON.parse(localStorage.getItem(SESSION_KEY))
+    await api('/auth/logout', { method: 'POST' })
   } catch {
-    return null
+    // Kalau backend tidak terjangkau, tetap keluarkan pengguna dari sisi browser.
+  } finally {
+    clearSession()
   }
 }
 
-export function logout() {
-  localStorage.removeItem(SESSION_KEY)
+// GET /auth/me  (cek apakah sesi di backend masih aktif)
+export async function checkSession() {
+  const data = await api('/auth/me')
+  const session = {
+    id: data.id_pengguna,
+    nama: data.nama,
+    wa: data.no_whatsapp,
+    role: toRole(data.peran),
+  }
+  saveSession(session)
+  return session
 }

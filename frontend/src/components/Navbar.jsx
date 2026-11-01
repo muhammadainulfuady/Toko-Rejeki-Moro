@@ -10,8 +10,8 @@ export default function Navbar({ search = '', onSearchChange, cartCount = 0 }) {
   const session = getSession()
   const isSeller = session?.role === 'penjual'
 
-  function handleLogout() {
-    logout()
+  async function handleLogout() {
+    await logout()
     navigate('/login')
   }
 
