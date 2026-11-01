@@ -1,16 +1,29 @@
-# 📂 Backend PHP Native — Toko Rejeki Moro
+# Backend — Toko Rejeki Moro (PHP Native Basic)
 
-Folder ini berisi source code **REST API Backend (PHP Dasar / Procedural)** yang mengembalikan response dalam format **JSON**.
+Folder `backend/` menyimpan seluruh kode sisi server menggunakan **PHP Native** dengan arsitektur **Modular Basic** (mengembalikan data dalam format **JSON** untuk dikonsumsi oleh Frontend).
 
-## Struktur Folder Backend
+---
+
+## Struktur Folder `backend/`
+
 ```text
 backend/
-├── config/             # Konfigurasi koneksi database (mysqli / PDO) & CORS header
-├── helpers/            # Fungsi bantuan umum (format response JSON, validasi input, autentikasi)
-├── api/                # Endpoint API yang dikelompokkan per modul fitur
-│   ├── auth/           # Endpoint autentikasi (login.php, register.php, logout.php)
-│   ├── produk/         # Endpoint manajemen produk (list.php, detail.php, tambah.php, ubah.php, hapus.php)
-│   └── transaksi/      # Endpoint transaksi & kasir (checkout.php, riwayat.php, laporan.php)
-├── database/           # File dump SQL (.sql) skema tabel dan data awal (seeder)
-└── docs/               # Dokumentasi spesifikasi API (api-spec.json & Swagger UI)
+├── .env                    # Konfigurasi lokal (DB, RajaOngkir, Midtrans) - Diabaikan oleh Git (.gitignore)
+├── .env.example            # Template konfigurasi environment untuk anggota tim
+├── config/                 # Koneksi database MySQL & pembaca variabel .env
+├── database/               # File SQL utama (TokoRejekiMoro.sql)
+├── docs/                   # Dokumentasi API Contract interaktif (Swagger UI)
+├── helpers/                # Fungsi bantuan (response JSON, validasi session/peran, cURL API)
+├── uploads/                # Penyimpanan file media/gambar yang di-upload
+│   └── barang/             # Foto produk/barang (PPL-02, PPL-03)
+└── api/                    # Endpoint API JSON berdasarkan modul & tabel
+    ├── auth/               # Registrasi, Login, Logout (Tabel: pengguna | PPL-01)
+    ├── kategori/           # Kelola & filter kategori (Tabel: kategori | PPL-02, PPL-05)
+    ├── barang/             # CRUD barang, stok, pencarian (Tabel: barang | PPL-02 s/d PPL-07)
+    ├── keranjang/          # Keranjang belanja pembeli (Tabel: keranjang | PPL-09)
+    ├── pesanan/            # Checkout, daftar pesanan, status, restock (Tabel: pesanan & detail_pesanan | PPL-10, 11, 14, 15, 16, 17)
+    ├── ongkir/             # Cek lokasi & tarif RajaOngkir Sandbox (PPL-12)
+    ├── pembayaran/         # Pembayaran QRIS Midtrans Sandbox & COD (PPL-13)
+    ├── warung/             # Status buka/tutup warung & nomor WhatsApp (Tabel: pengaturan_warung | PPL-08, PPL-18)
+    └── laporan/            # Komputasional Scoring Sederhana: 5 Barang Terpopuler & Jarang Dibeli (PPL-19, PPL-20)
 ```
