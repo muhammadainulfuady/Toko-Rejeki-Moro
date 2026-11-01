@@ -1,0 +1,19 @@
+<?php
+/**
+ * Definisi Route API Backend
+ * Toko Rejeki Moro (app/v1)
+ */
+
+require_once __DIR__ . '/../helpers/Router.php';
+
+$router = new Router();
+
+// ==========================================
+// PPL-01: Autentikasi Pengguna (Issue #5)
+// ==========================================
+$router->post('/app/v1/auth/register', 'auth/register.php');
+$router->post('/app/v1/auth/login',    'auth/login.php');
+$router->get('/app/v1/auth/me',        'auth/me.php');
+$router->post('/app/v1/auth/logout',   'auth/logout.php');
+
+return $router;
