@@ -114,9 +114,10 @@ $idBarang = filter_var($input['id_barang'] ?? null, FILTER_VALIDATE_INT);
 $namaBarang = trim((string) ($input['nama_barang'] ?? ''));
 $idKategori = filter_var($input['id_kategori'] ?? null, FILTER_VALIDATE_INT);
 $harga = filter_var($input['harga'] ?? null, FILTER_VALIDATE_INT);
+$stok = filter_var($input['stok']??null, FILTER_VALIDATE_INT);
 
-if (!$idBarang || $idBarang < 1 || !$idKategori || $idKategori < 1 || $harga === false || $harga < 1) {
-    sendResponse('error', 400, 'ID barang, ID kategori, dan harga harus berupa bilangan positif', null);
+if (!$idBarang || $idBarang < 1 || !$idKategori || $idKategori < 1 || $harga === false || $harga < 1 || $stok === false || $stok < 0) {
+    sendResponse('error', 400, 'ID barang, ID kategori, dan harga harus berupa bilangan positif dan stok minimal 0', null);
 }
 if ($namaBarang === '' || !preg_match('/^.{1,150}$/us', $namaBarang)) {
     sendResponse('error', 400, 'Nama barang wajib diisi dan maksimal 150 karakter', null);
@@ -182,13 +183,14 @@ try {
         $stmt = $pdo->prepare(
             'UPDATE barang
              SET nama_barang = :nama_barang, id_kategori = :id_kategori,
-                 harga = :harga, foto_barang = :foto_barang
+                 harga = :harga, stok = :stok, foto_barang = :foto_barang
              WHERE id_barang = :id_barang AND status_aktif = 1'
         );
         $stmt->execute([
             ':nama_barang' => $namaBarang,
             ':id_kategori' => $idKategori,
             ':harga' => $harga,
+            ':stok' => $stok,
             ':foto_barang' => $newPhotoPath,
             ':id_barang' => $idBarang,
         ]);

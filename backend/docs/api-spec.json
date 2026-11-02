@@ -76,12 +76,19 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["id_barang", "nama_barang", "id_kategori", "harga"],
+                "required": [
+                  "id_barang",
+                  "nama_barang",
+                  "id_kategori",
+                  "harga",
+                  "stok"
+                ],
                 "properties": {
                   "id_barang": { "type": "integer", "minimum": 1 },
                   "nama_barang": { "type": "string", "maxLength": 150 },
                   "id_kategori": { "type": "integer", "minimum": 1 },
-                  "harga": { "type": "integer", "minimum": 1 }
+                  "harga": { "type": "integer", "minimum": 1 },
+                  "stok": { "type": "integer", "minimum": 0 }
                 }
               }
             }
@@ -92,7 +99,9 @@
             "description": "Barang berhasil diperbarui",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/BarangMutationResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/BarangMutationResponse"
+                }
               }
             }
           },
@@ -180,7 +189,9 @@
             "description": "Barang dihapus dari katalog",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/BarangMutationResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/BarangMutationResponse"
+                }
               }
             }
           },
@@ -559,12 +570,13 @@
       },
       "UbahBarangRequest": {
         "type": "object",
-        "required": ["id_barang", "nama_barang", "id_kategori", "harga"],
+        "required": ["id_barang", "nama_barang", "id_kategori", "harga", "stok"],
         "properties": {
           "id_barang": { "type": "integer", "minimum": 1 },
           "nama_barang": { "type": "string", "maxLength": 150 },
           "id_kategori": { "type": "integer", "minimum": 1 },
           "harga": { "type": "integer", "minimum": 1 },
+          "stok": { "type": "integer", "minimum": 0 },
           "foto_barang": {
             "type": "string",
             "format": "binary",
@@ -582,7 +594,10 @@
           "harga": { "type": "integer", "example": 72000 },
           "stok": { "type": "integer", "example": 8 },
           "berat_gram": { "type": "integer", "example": 5000 },
-          "foto_barang": { "type": "string", "example": "uploads/barang/beras.jpg" },
+          "foto_barang": {
+            "type": "string",
+            "example": "uploads/barang/beras.jpg"
+          },
           "status_aktif": { "type": "boolean", "example": true }
         }
       },
