@@ -54,3 +54,12 @@ function getJsonInput() {
     $data = json_decode($raw, true);
     return is_array($data) ? $data : [];
 }
+
+/**
+ * Mengambil data gabungan dari $_POST (form-data teks) dan $_FILES (file upload)
+ */
+function getMultipartInput() {
+    // Gabungkan data teks dari $_POST dan file dari $_FILES
+    $data = array_merge($_POST, $_FILES);
+    return $data;
+}

@@ -16,4 +16,8 @@ $router->post('/app/v1/auth/login',    'auth/login.php');
 $router->get('/app/v1/auth/me',        'auth/me.php');
 $router->post('/app/v1/auth/logout',   'auth/logout.php');
 
+// PPL-02 Tambah Barang
+$router->post('/app/v1/barang/create', 'barang/create.php');
+$router->get('/app/v1/barang',         'barang/index.php');
+
 return $router;
