@@ -4,6 +4,7 @@ import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Beranda from './pages/Beranda.jsx'
 import Admin from './pages/Admin.jsx'
+import TambahBarang from './pages/TambahBarang.jsx'
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
 import { checkSession, getSession } from './services/auth.js'
 import { clearSession } from './services/session.js'
@@ -40,6 +41,15 @@ export default function App() {
         element={
           <ProtectedRoute roles={['penjual']}>
             <Admin />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/tambah-barang" element={<TambahBarang />} />
+      <Route
+        path="/admin/tambah-barang"
+        element={
+          <ProtectedRoute roles={['penjual']}>
+            <TambahBarang />
           </ProtectedRoute>
         }
       />
