@@ -2,21 +2,16 @@ import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar.jsx'
 import {
-  ChevronDownIcon,
   PhotoPlaceholderIcon,
   CloudUploadIcon,
   SaveIcon,
 } from '../components/icons.jsx'
-import { CATEGORIES } from '../services/products.js'
 import '../styles/layout.css'
 import '../styles/tambahBarang.css'
 
 export default function TambahBarang() {
   const navigate = useNavigate()
   const fileInputRef = useRef(null)
-
-  // Opsi kategori tanpa 'Semua'
-  const categoryOptions = CATEGORIES.filter((c) => c !== 'Semua')
 
   // Form states
   const [formData, setFormData] = useState({
@@ -26,7 +21,6 @@ export default function TambahBarang() {
     stok: '0',
     berat: '',
     deskripsi: '',
-    status: 'aktif', // 'aktif' | 'non-aktif'
   })
 
   const [fotoFile, setFotoFile] = useState(null)
@@ -43,11 +37,11 @@ export default function TambahBarang() {
     const file = e.target.files?.[0]
     if (!file) return
 
-    // Validasi tipe file
-    if (!['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
+    const extension = file.name.split('.').pop()?.toLowerCase()
+    if (!['jpg', 'jpeg', 'png', 'webp'].includes(extension)) {
       setFeedback({
         type: 'error',
-        message: 'Format file tidak didukung. Harap pilih gambar format JPG atau PNG.',
+        message: 'Format foto tidak valid. Gunakan JPG, JPEG, PNG, atau WEBP.',
       })
       return
     }
@@ -61,6 +55,7 @@ export default function TambahBarang() {
       return
     }
 
+    if (fotoPreview) URL.revokeObjectURL(fotoPreview)
     setFotoFile(file)
     setFotoPreview(URL.createObjectURL(file))
     setFeedback(null)
@@ -74,42 +69,67 @@ export default function TambahBarang() {
     }
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
 
-    // Validasi kolom wajib
     if (!formData.nama.trim()) {
       setFeedback({ type: 'error', message: 'Nama barang wajib diisi.' })
       return
     }
-    if (!formData.kategori) {
-      setFeedback({ type: 'error', message: 'Kategori wajib dipilih.' })
+    if (!formData.kategori || !Number.isInteger(Number(formData.kategori)) || Number(formData.kategori) <= 0) {
+      setFeedback({ type: 'error', message: 'ID kategori wajib diisi dengan angka yang valid.' })
       return
     }
-    if (!formData.harga || Number(formData.harga) < 0) {
-      setFeedback({ type: 'error', message: 'Harga jual harus berupa nominal yang valid.' })
+    if (formData.harga === '' || !Number.isInteger(Number(formData.harga)) || Number(formData.harga) < 0) {
+      setFeedback({ type: 'error', message: 'Harga harus berupa bilangan bulat nol atau lebih.' })
       return
     }
-    if (formData.stok === '' || Number(formData.stok) < 0) {
-      setFeedback({ type: 'error', message: 'Stok awal tidak boleh bernilai negatif.' })
+    if (formData.stok === '' || !Number.isInteger(Number(formData.stok)) || Number(formData.stok) < 0) {
+      setFeedback({ type: 'error', message: 'Stok awal harus berupa bilangan bulat nol atau lebih.' })
       return
     }
-    if (!formData.berat || Number(formData.berat) <= 0) {
-      setFeedback({ type: 'error', message: 'Berat barang (gram) wajib diisi dengan benar.' })
+    if (formData.berat !== '' && (!Number.isInteger(Number(formData.berat)) || Number(formData.berat) < 0)) {
+      setFeedback({ type: 'error', message: 'Berat harus berupa bilangan bulat nol atau lebih.' })
+      return
+    }
+    if (!fotoFile) {
+      setFeedback({ type: 'error', message: 'Foto barang wajib diunggah.' })
       return
     }
 
     setIsSubmitting(true)
+    const payload = new FormData()
+    payload.append('nama_barang', formData.nama.trim())
+    payload.append('id_kategori', formData.kategori)
+    payload.append('harga', formData.harga)
+    payload.append('stok', formData.stok)
+    payload.append('deskripsi', formData.deskripsi.trim())
+    if (formData.berat !== '') payload.append('berat_gram', formData.berat)
+    payload.append('foto_barang', fotoFile)
 
-    // Simulasi penyimpanan data barang pada sisi frontend
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setFeedback({
-        type: 'success',
-        message: `Barang "${formData.nama}" berhasil disimpan ke sistem!`,
+    try {
+      const baseUrl = import.meta.env.VITE_API_URL ?? '/app/v1'
+      const response = await fetch(`${baseUrl}/barang/create`, {
+        method: 'POST',
+        credentials: 'include',
+        body: payload,
       })
 
-      // Reset form setelah berhasil
+      let result
+      try {
+        result = await response.json()
+      } catch {
+        throw new Error(`Respons server tidak valid (HTTP ${response.status}).`)
+      }
+
+      if (!response.ok || result.status !== 'OK') {
+        throw new Error(result.message || `Gagal menambahkan barang (HTTP ${response.status}).`)
+      }
+
+      setFeedback({
+        type: 'success',
+        message: result.message || `Barang "${formData.nama}" berhasil ditambahkan.`,
+      })
       setFormData({
         nama: '',
         kategori: '',
@@ -117,7 +137,6 @@ export default function TambahBarang() {
         stok: '0',
         berat: '',
         deskripsi: '',
-        status: 'aktif',
       })
       setFotoFile(null)
       if (fotoPreview) {
@@ -127,7 +146,16 @@ export default function TambahBarang() {
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
-    }, 600)
+    } catch (error) {
+      setFeedback({
+        type: 'error',
+        message: error instanceof Error
+          ? error.message
+          : 'Tidak dapat menambahkan barang karena terjadi kesalahan.',
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   function handleBatal() {
@@ -185,27 +213,22 @@ export default function TambahBarang() {
               {/* Kategori & Harga Jual */}
               <div className="form-row--two-cols">
                 <div className="form-group">
-                  <label htmlFor="kategoriBarang" className="form-group__label">
-                    Kategori <span className="form-group__required">*</span>
-                  </label>
-                  <div className="select-wrapper">
-                    <select
-                      id="kategoriBarang"
-                      className="form-select"
-                      value={formData.kategori}
-                      onChange={(e) => handleChange('kategori', e.target.value)}
-                    >
-                      <option value="">Pilih kategori</option>
-                      {categoryOptions.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="select-wrapper__icon">
-                      <ChevronDownIcon />
-                    </div>
+                  <div className="form-group__label-row">
+                    <label htmlFor="kategoriBarang" className="form-group__label">
+                      ID Kategori <span className="form-group__required">*</span>
+                    </label>
+                    <span className="form-group__hint">ID dari kategori yang sudah ada</span>
                   </div>
+                  <input
+                    id="kategoriBarang"
+                    type="number"
+                    min="1"
+                    step="1"
+                    className="form-input"
+                    placeholder="Masukkan ID kategori"
+                    value={formData.kategori}
+                    onChange={(e) => handleChange('kategori', e.target.value)}
+                  />
                 </div>
 
                 <div className="form-group">
@@ -218,6 +241,7 @@ export default function TambahBarang() {
                       id="hargaJual"
                       type="number"
                       min="0"
+                      step="1"
                       className="form-input-group__input"
                       value={formData.harga}
                       onChange={(e) => handleChange('harga', e.target.value)}
@@ -237,6 +261,7 @@ export default function TambahBarang() {
                       id="stokAwal"
                       type="number"
                       min="0"
+                      step="1"
                       className="form-input-group__input"
                       value={formData.stok}
                       onChange={(e) => handleChange('stok', e.target.value)}
@@ -246,16 +271,20 @@ export default function TambahBarang() {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="beratBarang" className="form-group__label">
-                    Berat (Gram) <span className="form-group__required">*</span>
-                  </label>
+                  <div className="form-group__label-row">
+                    <label htmlFor="beratBarang" className="form-group__label">
+                      Berat (Gram)
+                    </label>
+                    <span className="form-group__hint">Opsional, default 100 gram</span>
+                  </div>
                   <div className="form-input-group">
                     <input
                       id="beratBarang"
                       type="number"
                       min="0"
+                      step="1"
                       className="form-input-group__input"
-                      placeholder="Contoh: 1000"
+                      placeholder="100"
                       value={formData.berat}
                       onChange={(e) => handleChange('berat', e.target.value)}
                     />
@@ -280,68 +309,6 @@ export default function TambahBarang() {
                   value={formData.deskripsi}
                   onChange={(e) => handleChange('deskripsi', e.target.value)}
                 />
-              </div>
-
-              {/* Status Penjualan Barang */}
-              <div className="form-group">
-                <label className="form-group__label">
-                  Status Penjualan Barang <span className="form-group__required">*</span>
-                </label>
-                <div className="status-options-grid">
-                  <div
-                    className={`status-card ${
-                      formData.status === 'aktif' ? 'status-card--active' : ''
-                    }`}
-                    onClick={() => handleChange('status', 'aktif')}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === ' ' || e.key === 'Enter') handleChange('status', 'aktif')
-                    }}
-                  >
-                    <div className="status-card__radio">
-                      {formData.status === 'aktif' && (
-                        <div className="status-card__radio-inner" />
-                      )}
-                    </div>
-                    <div className="status-card__content">
-                      <div className="status-card__title-row">
-                        <span className="status-dot status-dot--green">●</span>
-                        <span>Aktif Dijual</span>
-                      </div>
-                      <span className="status-card__desc">
-                        Muncul di etalase kasir & pembeli
-                      </span>
-                    </div>
-                  </div>
-
-                  <div
-                    className={`status-card ${
-                      formData.status === 'non-aktif' ? 'status-card--active' : ''
-                    }`}
-                    onClick={() => handleChange('status', 'non-aktif')}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === ' ' || e.key === 'Enter') handleChange('status', 'non-aktif')
-                    }}
-                  >
-                    <div className="status-card__radio">
-                      {formData.status === 'non-aktif' && (
-                        <div className="status-card__radio-inner" />
-                      )}
-                    </div>
-                    <div className="status-card__content">
-                      <div className="status-card__title-row">
-                        <span className="status-dot status-dot--gray">●</span>
-                        <span>Non-Aktif</span>
-                      </div>
-                      <span className="status-card__desc">
-                        Simpan dahulu, tidak tampil publik
-                      </span>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               {/* Foto Barang */}
@@ -378,7 +345,7 @@ export default function TambahBarang() {
                     <span className="upload-dropzone__subtitle">
                       {fotoFile
                         ? `${(fotoFile.size / 1024).toFixed(1)} KB`
-                        : 'Format JPG atau PNG, maksimal 2 MB'}
+                        : 'Format JPG, JPEG, PNG, atau WEBP, maksimal 2 MB'}
                     </span>
                     <button
                       type="button"
@@ -395,7 +362,7 @@ export default function TambahBarang() {
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/png, image/jpeg, image/jpg"
+                    accept=".jpg,.jpeg,.png,.webp"
                     style={{ display: 'none' }}
                     onChange={handleFileChange}
                   />
