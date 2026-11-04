@@ -38,21 +38,20 @@ export default function TambahBarang() {
 
     async function loadKategori() {
       try {
-        const barang = await api('/barang')
-        if (!Array.isArray(barang)) {
-          throw new Error('Format daftar barang dari server tidak valid.')
+        const kategori = await api('/kategori')
+        if (!Array.isArray(kategori)) {
+          throw new Error('Format daftar kategori dari server tidak valid.')
         }
 
         const kategoriById = new Map()
-        barang.forEach((item) => {
-          if (
-            item &&
-            Number.isInteger(item.id_kategori) &&
-            item.id_kategori > 0 &&
-            typeof item.nama_kategori === 'string' &&
-            item.nama_kategori.trim()
-          ) {
-            kategoriById.set(item.id_kategori, item.nama_kategori.trim())
+        kategori.forEach((item) => {
+          const id = Number(item?.id_kategori)
+          const nama = typeof item?.nama_kategori === 'string'
+            ? item.nama_kategori.trim()
+            : ''
+
+          if (Number.isInteger(id) && id > 0 && nama) {
+            kategoriById.set(id, nama)
           }
         })
 
