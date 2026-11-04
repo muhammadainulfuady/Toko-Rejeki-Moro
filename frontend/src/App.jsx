@@ -5,6 +5,7 @@ import Register from './pages/Register.jsx'
 import Beranda from './pages/Beranda.jsx'
 import Admin from './pages/Admin.jsx'
 import TambahBarang from './pages/TambahBarang.jsx'
+import KelolaStok from './pages/KelolaStok.jsx'
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
 import GuestRoute from './routes/GuestRoute.jsx'
 import { checkSession, getSession } from './services/auth.js'
@@ -27,16 +28,22 @@ export default function App() {
 
   return (
     <Routes>
-      <Route path="/login" element={
-        <GuestRoute>
-          <Login />
-        </GuestRoute>
-      } />
-      <Route path="/register" element={
-        <GuestRoute>
-          <Register />
-        </GuestRoute>
-      } />
+      <Route
+        path="/login"
+        element={
+          <GuestRoute>
+            <Login />
+          </GuestRoute>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <GuestRoute>
+            <Register />
+          </GuestRoute>
+        }
+      />
       <Route
         path="/"
         element={
@@ -53,7 +60,22 @@ export default function App() {
           </ProtectedRoute>
         }
       />
-      {/* <Route path="/tambah-barang" element={<TambahBarang />} /> */}
+      <Route
+        path="/kelola-stok"
+        element={
+          <ProtectedRoute roles={['penjual']}>
+            <KelolaStok />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/kelola-stok"
+        element={
+          <ProtectedRoute roles={['penjual']}>
+            <KelolaStok />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/tambah-barang"
         element={

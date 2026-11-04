@@ -334,6 +334,9 @@ export default function Admin() {
             <Link to="/admin" className="seller-nav__tab seller-nav__tab--active">
               Kelola Produk
             </Link>
+            <Link to="/kelola-stok" className="seller-nav__tab">
+              Kelola Stok
+            </Link>
             <Link to="/tambah-barang" className="seller-nav__tab">
               Tambah Barang
             </Link>
