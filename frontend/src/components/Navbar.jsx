@@ -16,6 +16,7 @@ export default function Navbar({
 
   const isSellerPage =
     location.pathname.startsWith('/tambah-barang') ||
+    location.pathname.startsWith('/kelola-stok') ||
     location.pathname.startsWith('/admin')
   const isSeller = session?.role === 'penjual' || isSellerPage
 
@@ -27,15 +28,14 @@ export default function Navbar({
     navigate('/login')
   }
 
-  // Pada halaman seller (tambah-barang / admin), tautan tampil bersih tanpa pill merah
   const linkClass = ({ isActive }) =>
-    'navbar__link' + (isActive && !isSellerPage ? ' navbar__link--active' : '')
+    'navbar__link' + (isActive ? ' navbar__link--active' : '')
 
   const displayName = session?.nama || (isSeller ? 'Penjual' : 'Tamu')
-  const innerClass = containerClass || (isSellerPage ? 'tambah-barang-container' : 'container')
+  const innerClass = containerClass || 'container'
 
   return (
-    <header className={`navbar ${isSellerPage ? 'navbar--seller' : ''}`}>
+    <header className="navbar">
       <div className={`navbar__inner ${innerClass}`}>
         <Link to="/" className="navbar__brand">
           <img src="/logo.png" alt="Toko Rejeki Moro" />
@@ -49,9 +49,14 @@ export default function Navbar({
             Daftar Barang
           </a>
           {isSeller && (
-            <NavLink to="/tambah-barang" className={linkClass}>
-              Tambah Barang
-            </NavLink>
+            <>
+              <NavLink to="/kelola-stok" className={linkClass}>
+                Kelola Stok
+              </NavLink>
+              <NavLink to="/tambah-barang" className={linkClass}>
+                Tambah Barang
+              </NavLink>
+            </>
           )}
         </nav>
 

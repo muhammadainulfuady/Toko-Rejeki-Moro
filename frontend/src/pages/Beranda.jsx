@@ -4,12 +4,13 @@ import Footer from '../components/Footer.jsx'
 import HeroSection from '../components/HeroSection.jsx'
 import CategoryTabs from '../components/CategoryTabs.jsx'
 import ProductCard from '../components/ProductCard.jsx'
-import { CATEGORIES, getProducts } from '../services/products.js'
+import { CATEGORIES, getCategories, getProducts } from '../services/products.js'
 import '../styles/layout.css'
 import '../styles/beranda.css'
 
 export default function Beranda() {
   const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState(CATEGORIES)
   const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState('Semua')
   const [search, setSearch] = useState('')
@@ -19,11 +20,14 @@ export default function Beranda() {
 
   useEffect(() => {
     let active = true
-    getProducts().then((data) => {
+
+    Promise.all([getProducts(), getCategories()]).then(([prodData, katData]) => {
       if (!active) return
-      setProducts(data)
+      setProducts(prodData)
+      setCategories(katData)
       setLoading(false)
     })
+
     return () => {
       active = false
     }
@@ -52,7 +56,7 @@ export default function Beranda() {
 
       <main className="container">
         <HeroSection />
-        <CategoryTabs categories={CATEGORIES} active={category} onChange={setCategory} />
+        <CategoryTabs categories={categories} active={category} onChange={setCategory} />
 
         <section id="daftar-barang" className="catalog">
           <h2 className="catalog__title">Daftar Barang</h2>
@@ -61,7 +65,7 @@ export default function Beranda() {
           </p>
 
           {loading ? (
-            <p className="catalog__empty">Memuat barang...</p>
+            <p className="catalog__empty">Memuat barang dari database...</p>
           ) : visible.length === 0 ? (
             <p className="catalog__empty">Barang tidak ditemukan</p>
           ) : (

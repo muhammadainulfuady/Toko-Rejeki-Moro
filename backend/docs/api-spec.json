@@ -15,9 +15,348 @@
     {
       "name": "PPL-01 Registrasi Dan Login",
       "description": "Endpoint autentikasi pengguna (Tabel `pengguna` — Issue #5 / PPL-01)"
+    },
+    {
+      "name": "PPL-03 Ubah & Hapus Barang",
+      "description": "Daftar barang aktif, ubah barang, dan soft-delete barang."
+    },
+    {
+      "name": "Kategori Barang",
+      "description": "Daftar kategori untuk kebutuhan barang."
     }
   ],
   "paths": {
+    "/barang/daftar": {
+      "get": {
+        "tags": ["PPL-03 Ubah & Hapus Barang"],
+        "summary": "Daftar barang aktif",
+        "description": "Mengambil barang dengan `status_aktif = 1`, beserta nama kategorinya.",
+        "responses": {
+          "200": {
+            "description": "Daftar barang aktif",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "OK" },
+                    "code": { "type": "integer", "example": 200 },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Barang" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan database",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 500,
+                  "message": "Terjadi kesalahan pada database",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/barang/ubah": {
+      "put": {
+        "tags": ["PPL-03 Ubah & Hapus Barang"],
+        "summary": "Ubah data barang",
+        "description": "Memerlukan sesi PHP aktif dengan role Penjual. Request multipart PUT dibaca dari body mentah karena PHP tidak mengisi `$_FILES` untuk PUT pada banyak versi. Foto opsional; format JPG, PNG, atau WEBP, maksimal 5 MB. File foto lama dihapus setelah perubahan database berhasil.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": { "$ref": "#/components/schemas/UbahBarangRequest" }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_barang",
+                  "nama_barang",
+                  "id_kategori",
+                  "harga",
+                  "stok"
+                ],
+                "properties": {
+                  "id_barang": { "type": "integer", "minimum": 1 },
+                  "nama_barang": { "type": "string", "maxLength": 150 },
+                  "id_kategori": { "type": "integer", "minimum": 1 },
+                  "harga": { "type": "integer", "minimum": 1 },
+                  "stok": { "type": "integer", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Barang berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarangMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi field gagal atau kategori tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 400,
+                  "message": "ID barang, ID kategori, dan harga harus berupa bilangan positif, dan stok minimal 0",
+                  "data": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesi login tidak aktif",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 401,
+                  "message": "Belum login, silakan login terlebih dahulu",
+                  "data": null
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role bukan Penjual",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 403,
+                  "message": "Hanya Penjual yang dapat mengubah barang",
+                  "data": null
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Barang aktif tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 404,
+                  "message": "Barang aktif tidak ditemukan",
+                  "data": null
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Foto melebihi 5 MB",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 413,
+                  "message": "Foto wajib berukuran maksimal 5 MB",
+                  "data": null
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Format foto atau content type tidak didukung",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 415,
+                  "message": "Foto harus berupa JPG, PNG, atau WEBP yang valid",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan database atau penyimpanan foto",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 500,
+                  "message": "Terjadi kesalahan saat memperbarui barang",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/barang/hapus": {
+      "delete": {
+        "tags": ["PPL-03 Ubah & Hapus Barang"],
+        "summary": "Soft-delete barang",
+        "description": "Memerlukan sesi PHP aktif dengan role Penjual. Mengubah `status_aktif` menjadi `0`; baris barang tidak dihapus permanen.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["id_barang"],
+                "properties": {
+                  "id_barang": { "type": "integer", "minimum": 1 }
+                }
+              },
+              "example": { "id_barang": 1 }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Barang dihapus dari katalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarangMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ID barang tidak valid",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 400,
+                  "message": "ID barang wajib berupa bilangan positif",
+                  "data": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesi login tidak aktif",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 401,
+                  "message": "Belum login, silakan login terlebih dahulu",
+                  "data": null
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role bukan Penjual",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 403,
+                  "message": "Hanya Penjual yang dapat menghapus barang",
+                  "data": null
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Barang aktif tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 404,
+                  "message": "Barang aktif tidak ditemukan",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan database",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 500,
+                  "message": "Terjadi kesalahan saat menghapus barang",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kategori/daftar": {
+      "get": {
+        "tags": ["Kategori Barang"],
+        "summary": "Daftar kategori",
+        "responses": {
+          "200": {
+            "description": "Daftar kategori berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "OK" },
+                    "code": { "type": "integer", "example": 200 },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Kategori" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan database",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": "error",
+                  "code": 500,
+                  "message": "Terjadi kesalahan pada database",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/register": {
       "post": {
         "tags": ["PPL-01 Registrasi Dan Login"],
@@ -460,6 +799,62 @@
           },
           "password": {
             "type": "string"
+          }
+        }
+      },
+      "UbahBarangRequest": {
+        "type": "object",
+        "required": ["id_barang", "nama_barang", "id_kategori", "harga", "stok"],
+        "properties": {
+          "id_barang": { "type": "integer", "minimum": 1 },
+          "nama_barang": { "type": "string", "maxLength": 150 },
+          "id_kategori": { "type": "integer", "minimum": 1 },
+          "harga": { "type": "integer", "minimum": 1 },
+          "stok": { "type": "integer", "minimum": 0 },
+          "foto_barang": {
+            "type": "string",
+            "format": "binary",
+            "description": "Opsional; JPG, PNG, atau WEBP, maksimal 5 MB."
+          }
+        }
+      },
+      "Barang": {
+        "type": "object",
+        "properties": {
+          "id_barang": { "type": "integer", "example": 1 },
+          "id_kategori": { "type": "integer", "example": 2 },
+          "nama_kategori": { "type": "string", "example": "Sembako" },
+          "nama_barang": { "type": "string", "example": "Beras Pulen 5 Kg" },
+          "harga": { "type": "integer", "example": 72000 },
+          "stok": { "type": "integer", "example": 8 },
+          "berat_gram": { "type": "integer", "example": 5000 },
+          "foto_barang": {
+            "type": "string",
+            "example": "uploads/barang/beras.jpg"
+          },
+          "status_aktif": { "type": "boolean", "example": true }
+        }
+      },
+      "Kategori": {
+        "type": "object",
+        "properties": {
+          "id_kategori": { "type": "integer", "example": 2 },
+          "nama_kategori": { "type": "string", "example": "Sembako" }
+        }
+      },
+      "BarangMutationResponse": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "example": "OK" },
+          "code": { "type": "integer", "example": 200 },
+          "message": { "type": "string" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id_barang": { "type": "integer", "example": 1 },
+              "foto_lama_dihapus": { "type": "boolean", "example": true },
+              "status_aktif": { "type": "boolean", "example": false }
+            }
           }
         }
       },

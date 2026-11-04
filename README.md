@@ -1,7 +1,6 @@
 # 🚀 Panduan Kolaborasi & Integrasi Tools Tim Pengembang IT (PPL)
 
 Dokumen ini memuat panduan utama alur kerja (*workflow*) Agile, standar penamaan kode tugas (`PPL-xx`), integrasi otomatis **GitHub Projects $\leftrightarrow$ GitHub Repository $\leftrightarrow$ Discord** menggunakan **Webhook bawaan GitHub (`/github`)**, serta skenario demonstrasi untuk seluruh anggota tim (6 orang).
-
 ---
 
 ## 🔗 1. Konsep & Arsitektur Integrasi Wajib
