@@ -44,7 +44,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
-      <Route path="/tambah-barang" element={<TambahBarang />} />
+      {/* <Route path="/tambah-barang" element={<TambahBarang />} /> */}
       <Route
         path="/admin/tambah-barang"
         element={
