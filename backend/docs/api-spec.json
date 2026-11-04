@@ -286,6 +286,148 @@
           }
         }
       }
+    },
+
+    "/barang": {
+      "get": {
+        "tags": ["PPL-02 Pengelolaan Barang"],
+        "summary": "Ambil daftar barang aktif untuk katalog Beranda (PPL-02)",
+        "description": "Mengambil semua daftar barang yang berstatus aktif beserta nama kategorinya, diurutkan dari barang terbaru.",
+        "responses": {
+          "200": {
+            "description": "Daftar barang berhasil diambil",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "OK",
+                  "code": 200,
+                  "message": "Daftar barang berhasil diambil",
+                  "data": [
+                    {
+                      "id_barang": 1,
+                      "id_kategori": 3,
+                      "nama_kategori": "Sembako",
+                      "nama_barang": "Beras Pulen 5kg",
+                      "deskripsi": "Beras putih pulen kualitas super",
+                      "harga": 65000,
+                      "stok": 10,
+                      "berat_gram": 5000,
+                      "foto_barang": "/uploads/barang/barang_1730630000_67275.jpg",
+                      "status_aktif": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/barang/create": {
+      "post": {
+        "tags": ["PPL-02 Pengelolaan Barang"],
+        "summary": "Tambah barang baru beserta upload foto (PPL-02)",
+        "description": "Menyimpan data barang baru ke database dan mengunggah foto produk ke folder `/uploads/barang/`. Wajib menggunakan format `multipart/form-data`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nama_barang",
+                  "id_kategori",
+                  "harga",
+                  "stok",
+                  "foto_barang"
+                ],
+                "properties": {
+                  "nama_barang": {
+                    "type": "string",
+                    "example": "Beras Pulen 5kg",
+                    "description": "Nama produk/barang"
+                  },
+                  "id_kategori": {
+                    "type": "integer",
+                    "example": 3,
+                    "description": "ID Kategori (contoh: 1=Makanan, 2=Minuman, 3=Sembako)"
+                  },
+                  "harga": {
+                    "type": "integer",
+                    "example": 65000,
+                    "description": "Harga satuan barang dalam Rupiah"
+                  },
+                  "stok": {
+                    "type": "integer",
+                    "example": 10,
+                    "description": "Jumlah stok awal barang"
+                  },
+                  "berat_gram": {
+                    "type": "integer",
+                    "example": 5000,
+                    "description": "Berat barang dalam satuan gram (default: 100)"
+                  },
+                  "deskripsi": {
+                    "type": "string",
+                    "example": "Beras putih pulen kualitas super",
+                    "description": "Deskripsi singkat barang (opsional)"
+                  },
+                  "foto_barang": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "File gambar produk (JPG, JPEG, PNG, WEBP, maks 2MB)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Barang berhasil ditambahkan",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "OK",
+                  "code": 201,
+                  "message": "Barang berhasil ditambahkan",
+                  "data": {
+                    "id_barang": 1,
+                    "nama_barang": "Beras Pulen 5kg",
+                    "foto_barang": "/uploads/barang/barang_1730630000_67275.jpg"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi gagal (field kosong atau format foto salah)",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "error",
+                  "code": 400,
+                  "message": "Nama barang, kategori, harga, dan stok awal wajib diisi dengan benar",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server / gagal menyimpan foto",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "error",
+                  "code": 500,
+                  "message": "Terjadi kesalahan pada server",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

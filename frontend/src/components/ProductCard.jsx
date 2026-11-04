@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import '../styles/beranda.css'
 
-export function formatRupiah(n) {
+function formatRupiah(n) {
   return 'Rp ' + Number(n).toLocaleString('id-ID')
 }
 

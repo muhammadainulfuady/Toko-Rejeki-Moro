@@ -1,0 +1,580 @@
+/* Halaman Tambah Barang */
+.tambah-barang-page {
+  min-height: 100vh;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Penyelarasan ukuran container navbar & konten formulir */
+.tambah-barang-container {
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+/* Navbar khusus halaman Tambah Barang / Seller */
+.navbar--seller {
+  background-color: #ffffff;
+  border-bottom: 1px solid #f2ece7;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.navbar--seller .navbar__inner {
+  min-height: 56px;
+  gap: 16px;
+}
+
+.navbar--seller .navbar__brand img {
+  height: 38px;
+  width: auto;
+  display: block;
+}
+
+.navbar--seller .navbar__links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.navbar--seller .navbar__link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  padding: 6px 10px;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.navbar--seller .navbar__link:hover {
+  background-color: #faf3ee;
+  color: #1f2937;
+}
+
+.navbar--seller .navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.navbar--seller .navbar__user {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.navbar--seller .avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: #c62828;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+}
+
+.navbar--seller .avatar svg {
+  width: 15px;
+  height: 15px;
+}
+
+.navbar--seller .outline-btn {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #374151;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.navbar--seller .outline-btn:hover {
+  background-color: #f9fafb;
+  border-color: #d1d5db;
+}
+
+/* Area Konten Utama */
+.tambah-barang-main {
+  flex: 1;
+  padding: 24px 0 60px;
+  width: 100%;
+}
+
+.tambah-barang-header {
+  margin-bottom: 20px;
+}
+
+.tambah-barang-header__title {
+  font-size: 1.625rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 6px;
+  line-height: 1.25;
+}
+
+.tambah-barang-header__subtitle {
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Card Form Container */
+.tambah-barang-card {
+  background-color: #eac2a8;
+  border-radius: 16px;
+  padding: 26px 28px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.tambah-barang-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Form Group */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-group__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #2e1910;
+}
+
+.form-group__required {
+  color: #1f2937;
+  margin-left: 2px;
+}
+
+.form-group__hint {
+  font-size: 0.8rem;
+  color: #6e5c52;
+  font-weight: 400;
+}
+
+/* Single Inputs */
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #1f2937;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-input {
+  height: 42px;
+  padding: 0 14px;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus,
+.form-input-group:focus-within {
+  border-color: #c62828;
+  box-shadow: 0 0 0 2px rgba(198, 40, 40, 0.2);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: #9ca3af;
+}
+
+/* Two Columns Grid */
+.form-row--two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* Select Styling */
+.select-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.form-select {
+  height: 42px;
+  padding: 0 34px 0 14px;
+  appearance: none;
+  cursor: pointer;
+  background-color: #ffffff;
+}
+
+.select-wrapper__icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+}
+
+/* Input Group (prefix / suffix) */
+.form-input-group {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-input-group__input {
+  flex: 1;
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0 14px;
+  font-size: 0.9rem;
+  color: #1f2937;
+  outline: none;
+  min-width: 0;
+}
+
+.form-input-group__input::placeholder {
+  color: #9ca3af;
+}
+
+.form-input-group__prefix {
+  padding: 0 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  border-right: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  user-select: none;
+}
+
+.form-input-group__suffix {
+  padding: 0 12px;
+  font-size: 0.85rem;
+  color: #4b5563;
+  border-left: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  user-select: none;
+}
+
+/* Textarea */
+.form-textarea {
+  padding: 10px 14px;
+  min-height: 90px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* Status Radio Cards */
+.status-options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.status-card {
+  background-color: #ffffff;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.status-card:hover {
+  background-color: #fafafa;
+}
+
+.status-card--active {
+  border-color: #3b82f6;
+  box-shadow: 0 1px 4px rgba(59, 130, 246, 0.15);
+}
+
+.status-card__radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #9ca3af;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: border-color 0.15s ease;
+}
+
+.status-card--active .status-card__radio {
+  border-color: #3b82f6;
+}
+
+.status-card__radio-inner {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #3b82f6;
+}
+
+.status-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.status-card__title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.status-dot {
+  font-size: 9px;
+  line-height: 1;
+}
+
+.status-dot--green {
+  color: #10b981;
+}
+
+.status-dot--gray {
+  color: #9ca3af;
+}
+
+.status-card__desc {
+  font-size: 0.775rem;
+  color: #6b7280;
+  line-height: 1.35;
+}
+
+/* Upload Foto Dropzone */
+.upload-dropzone {
+  background-color: #ffffff;
+  border: 1.5px dashed #dc2626;
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.upload-dropzone:hover {
+  background-color: #fffaf9;
+}
+
+.upload-dropzone__preview-box {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  background-color: #f5ddd1;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #786458;
+  overflow: hidden;
+}
+
+.upload-dropzone__thumbnail {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload-dropzone__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.upload-dropzone__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.upload-dropzone__subtitle {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.upload-dropzone__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #1f2937;
+  margin-top: 3px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.upload-dropzone__btn:hover {
+  text-decoration: underline;
+}
+
+/* Card Actions / Buttons */
+.tambah-barang-card__actions {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  position: relative;
+}
+
+.btn-batal {
+  height: 38px;
+  padding: 0 24px;
+  background-color: #e4b499;
+  border: none;
+  border-radius: 8px;
+  color: #2e1910;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-batal:hover {
+  background-color: #d8a588;
+}
+
+.btn-simpan {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  color: #1f2937;
+  font-weight: 700;
+  font-size: 0.925rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-simpan:hover {
+  background-color: rgba(46, 25, 16, 0.08);
+}
+
+.btn-simpan:active {
+  background-color: rgba(46, 25, 16, 0.15);
+}
+
+.btn-simpan:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Feedback Messages */
+.form-feedback {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-feedback--success {
+  background-color: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.form-feedback--error {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .tambah-barang-main {
+    padding: 16px 0 40px;
+  }
+
+  .tambah-barang-card {
+    padding: 18px 16px;
+    border-radius: 12px;
+  }
+
+  .form-row--two-cols {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .status-options-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .tambah-barang-card__actions {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .btn-simpan {
+    position: static;
+    transform: none;
+    width: 100%;
+    justify-content: center;
+    background-color: #e4b499;
+    height: 40px;
+  }
+
+  .btn-batal {
+    width: 100%;
+  }
+}
