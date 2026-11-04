@@ -1,10 +1,12 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar.jsx'
+import { api } from '../services/api.js'
 import {
   PhotoPlaceholderIcon,
   CloudUploadIcon,
   SaveIcon,
+  ChevronDownIcon,
 } from '../components/icons.jsx'
 import '../styles/layout.css'
 import '../styles/tambahBarang.css'
@@ -12,6 +14,9 @@ import '../styles/tambahBarang.css'
 export default function TambahBarang() {
   const navigate = useNavigate()
   const fileInputRef = useRef(null)
+  const [kategoriOptions, setKategoriOptions] = useState([])
+  const [isLoadingKategori, setIsLoadingKategori] = useState(true)
+  const [kategoriLoadError, setKategoriLoadError] = useState('')
 
   // Form states
   const [formData, setFormData] = useState({
@@ -27,6 +32,53 @@ export default function TambahBarang() {
   const [fotoPreview, setFotoPreview] = useState(null)
   const [feedback, setFeedback] = useState(null) // { type: 'success' | 'error', message: '' }
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    let isActive = true
+
+    async function loadKategori() {
+      try {
+        const barang = await api('/barang')
+        if (!Array.isArray(barang)) {
+          throw new Error('Format daftar barang dari server tidak valid.')
+        }
+
+        const kategoriById = new Map()
+        barang.forEach((item) => {
+          if (
+            item &&
+            Number.isInteger(item.id_kategori) &&
+            item.id_kategori > 0 &&
+            typeof item.nama_kategori === 'string' &&
+            item.nama_kategori.trim()
+          ) {
+            kategoriById.set(item.id_kategori, item.nama_kategori.trim())
+          }
+        })
+
+        if (isActive) {
+          setKategoriOptions(
+            [...kategoriById].map(([id, nama]) => ({ id, nama })),
+          )
+        }
+      } catch (error) {
+        if (isActive) {
+          setKategoriLoadError(
+            error instanceof Error
+              ? error.message
+              : 'Kategori tidak dapat dimuat dari server.',
+          )
+        }
+      } finally {
+        if (isActive) setIsLoadingKategori(false)
+      }
+    }
+
+    loadKategori()
+    return () => {
+      isActive = false
+    }
+  }, [])
 
   function handleChange(field, value) {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -76,8 +128,8 @@ export default function TambahBarang() {
       setFeedback({ type: 'error', message: 'Nama barang wajib diisi.' })
       return
     }
-    if (!formData.kategori || !Number.isInteger(Number(formData.kategori)) || Number(formData.kategori) <= 0) {
-      setFeedback({ type: 'error', message: 'ID kategori wajib diisi dengan angka yang valid.' })
+    if (!kategoriOptions.some(({ id }) => String(id) === formData.kategori)) {
+      setFeedback({ type: 'error', message: 'Pilih kategori barang yang tersedia.' })
       return
     }
     if (formData.harga === '' || !Number.isInteger(Number(formData.harga)) || Number(formData.harga) < 0) {
@@ -100,7 +152,7 @@ export default function TambahBarang() {
     setIsSubmitting(true)
     const payload = new FormData()
     payload.append('nama_barang', formData.nama.trim())
-    payload.append('id_kategori', formData.kategori)
+    payload.append('id_kategori', String(Number(formData.kategori)))
     payload.append('harga', formData.harga)
     payload.append('stok', formData.stok)
     payload.append('deskripsi', formData.deskripsi.trim())
@@ -215,20 +267,38 @@ export default function TambahBarang() {
                 <div className="form-group">
                   <div className="form-group__label-row">
                     <label htmlFor="kategoriBarang" className="form-group__label">
-                      ID Kategori <span className="form-group__required">*</span>
+                      Kategori Barang <span className="form-group__required">*</span>
                     </label>
-                    <span className="form-group__hint">ID dari kategori yang sudah ada</span>
+                    <span className="form-group__hint">
+                      {kategoriLoadError ||
+                        (isLoadingKategori
+                          ? 'Memuat kategori...'
+                          : kategoriOptions.length === 0
+                            ? 'Kategori belum tersedia pada daftar barang aktif.'
+                            : 'Pilih kategori barang')}
+                    </span>
                   </div>
-                  <input
-                    id="kategoriBarang"
-                    type="number"
-                    min="1"
-                    step="1"
-                    className="form-input"
-                    placeholder="Masukkan ID kategori"
-                    value={formData.kategori}
-                    onChange={(e) => handleChange('kategori', e.target.value)}
-                  />
+                  <div className="select-wrapper">
+                    <select
+                      id="kategoriBarang"
+                      className="form-select"
+                      value={formData.kategori}
+                      disabled={isLoadingKategori || kategoriOptions.length === 0}
+                      onChange={(e) => handleChange('kategori', e.target.value)}
+                    >
+                      <option value="">
+                        {isLoadingKategori ? 'Memuat kategori...' : 'Pilih kategori barang'}
+                      </option>
+                      {kategoriOptions.map(({ id, nama }) => (
+                        <option key={id} value={id}>
+                          {nama}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="select-wrapper__icon">
+                      <ChevronDownIcon />
+                    </span>
+                  </div>
                 </div>
 
                 <div className="form-group">
