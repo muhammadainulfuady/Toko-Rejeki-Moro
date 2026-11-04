@@ -17,7 +17,13 @@ $router->get('/app/v1/auth/me',        'auth/me.php');
 $router->post('/app/v1/auth/logout',   'auth/logout.php');
 
 // ==========================================
-// PPL-03: Ubah & Hapus Barang
+// PPL-02: Tambah Barang
+// ==========================================
+$router->post('/app/v1/barang/create', 'barang/create.php');
+$router->get('/app/v1/barang',         'barang/index.php');
+
+// ==========================================
+// PPL-03 & PPL-04: Ubah & Hapus Barang & Kelola Stok
 // ==========================================
 $router->get('/app/v1/barang/daftar',    'barang/list.php');
 $router->put('/app/v1/barang/ubah',      'barang/update.php');

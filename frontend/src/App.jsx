@@ -1,11 +1,29 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Beranda from './pages/Beranda.jsx'
 import Admin from './pages/Admin.jsx'
+import TambahBarang from './pages/TambahBarang.jsx'
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
+import { checkSession, getSession } from './services/auth.js'
+import { clearSession } from './services/session.js'
 
 export default function App() {
+  const navigate = useNavigate()
+
+  // Saat aplikasi dibuka, cocokkan data login di browser dengan sesi di backend.
+  // Kalau sesi di backend sudah habis, paksa login ulang.
+  useEffect(() => {
+    if (!getSession()) return
+    checkSession().catch((err) => {
+      if (err.status === 401) {
+        clearSession()
+        navigate('/login', { replace: true })
+      }
+    })
+  }, [navigate])
+
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
@@ -23,6 +41,15 @@ export default function App() {
         element={
           <ProtectedRoute roles={['penjual']}>
             <Admin />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/tambah-barang" element={<TambahBarang />} />
+      <Route
+        path="/admin/tambah-barang"
+        element={
+          <ProtectedRoute roles={['penjual']}>
+            <TambahBarang />
           </ProtectedRoute>
         }
       />
