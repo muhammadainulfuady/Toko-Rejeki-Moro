@@ -21,6 +21,7 @@ $router->post('/app/v1/auth/logout',   'auth/logout.php');
 // ==========================================
 $router->post('/app/v1/barang/create', 'barang/create.php');
 $router->get('/app/v1/barang',         'barang/index.php');
+$router->get('/app/v1/kategori',       'kategori/index.php');
 
 // ==========================================
 // PPL-03 & PPL-04: Ubah & Hapus Barang & Kelola Stok
