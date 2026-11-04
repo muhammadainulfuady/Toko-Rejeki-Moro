@@ -18,6 +18,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Jika session user sudah ada, tolak request login/register
+if (isset($_SESSION['user'])) {
+    sendResponse('error', 400, 'Anda sudah login. Silakan logout terlebih dahulu.', null);
+}
 // Ambil input JSON
 $input = getJsonInput();
 

@@ -7,6 +7,8 @@
 require_once __DIR__ . '/../../../helpers/response.php';
 require_once __DIR__ . '/../../../config/database.php';
 
+requireRole('Penjual');
+
 // 1. Pastikan method adalah POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendResponse('error', 405, 'Method tidak diizinkan. Gunakan POST', null);

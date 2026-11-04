@@ -63,3 +63,24 @@ function getMultipartInput() {
     $data = array_merge($_POST, $_FILES);
     return $data;
 }
+
+
+/**
+ * Mengecek apakah user sudah login dan memiliki peran yang sesuai.
+ */
+function requireRole($roleRequired = 'Penjual') {
+    // Jalankan session_start jika belum aktif
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    // 1. Cek apakah user sudah login (apakah session 'user' ada)
+    if (!isset($_SESSION['user'])) {
+        sendResponse('error', 401, 'Anda belum login. Akses ditolak.', null);
+    }
+
+    // 2. Cek apakah peran user sesuai dengan yang diminta (misal: 'Penjual')
+    if ($_SESSION['user']['peran'] !== $roleRequired) {
+        sendResponse('error', 403, 'Akses ditolak. Fitur ini khusus untuk ' . $roleRequired, null);
+    }
+}
