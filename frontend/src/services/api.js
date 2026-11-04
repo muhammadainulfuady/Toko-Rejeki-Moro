@@ -9,14 +9,20 @@ const BASE = import.meta.env.VITE_API_URL ?? '/app/v1'
 // { status: 'OK' | 'error', code, message, data }
 // Fungsi ini mengembalikan `data` kalau sukses, dan melempar Error(message)
 // kalau gagal, jadi di halaman cukup pakai try/catch.
-export async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, { method = 'GET', body, headers: customHeaders } = {}) {
   let res
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
+  const headers = isFormData
+    ? { ...customHeaders }
+    : { ...(body ? { 'Content-Type': 'application/json' } : {}), ...customHeaders }
+  const payload = isFormData ? body : (body ? JSON.stringify(body) : undefined)
+
   try {
     res = await fetch(BASE + path, {
       method,
       credentials: 'include', // kirim cookie sesi PHP
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
+      body: payload,
     })
   } catch {
     throw new Error('Tidak bisa terhubung ke server. Pastikan backend sudah berjalan.')
