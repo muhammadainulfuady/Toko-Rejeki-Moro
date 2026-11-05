@@ -43,6 +43,7 @@ export default function Beranda() {
   const cartCount = Object.values(cart).reduce((sum, qty) => sum + qty, 0)
 
   function addToCart(product) {
+    if (!product || product.stok <= 0) return
     setCart((c) => ({
       ...c,
       // Jumlah tidak boleh melebihi stok
