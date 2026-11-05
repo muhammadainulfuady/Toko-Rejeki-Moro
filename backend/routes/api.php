@@ -31,6 +31,14 @@ $router->put('/app/v1/barang/ubah',      'barang/update.php');
 $router->delete('/app/v1/barang/hapus',  'barang/delete.php');
 
 // ==========================================
+// PPL-09: Keranjang Belanja Pembeli
+// ==========================================
+$router->get('/app/v1/keranjang/daftar',    'keranjang/list.php');
+$router->post('/app/v1/keranjang/tambah',   'keranjang/add.php');
+$router->put('/app/v1/keranjang/ubah',      'keranjang/update.php');
+$router->delete('/app/v1/keranjang/hapus',  'keranjang/delete.php');
+
+// ==========================================
 // PPL-02 / PPL-05: Daftar Kategori
 // ==========================================
 $router->get('/app/v1/kategori/daftar', 'kategori/list.php');
