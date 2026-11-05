@@ -5,7 +5,7 @@ import HeroSection from '../components/HeroSection.jsx'
 import CategoryTabs from '../components/CategoryTabs.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { CATEGORIES, getCategories, getProducts } from '../services/products.js'
-import { getCartCount, readCart, writeCart } from '../services/cart.js'
+import { addCartItem, getCart, getCartCount } from '../services/cart.js'
 import { Link } from 'react-router-dom'
 import '../styles/layout.css'
 import '../styles/beranda.css'
@@ -16,8 +16,8 @@ export default function Beranda() {
   const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState('Semua')
   const [search, setSearch] = useState('')
-  // Keranjang disimpan di browser agar tetap tersedia saat membuka halaman keranjang.
-  const [cart, setCart] = useState(readCart)
+  const [cart, setCart] = useState({})
+  const [cartError, setCartError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -28,6 +28,14 @@ export default function Beranda() {
       setCategories(katData)
       setLoading(false)
     })
+
+    getCart()
+      .then((items) => {
+        if (active) setCart(items)
+      })
+      .catch((error) => {
+        if (active) setCartError(error.message)
+      })
 
     return () => {
       active = false
@@ -43,19 +51,15 @@ export default function Beranda() {
 
   const cartCount = getCartCount(cart)
 
-  function addToCart(product) {
+  async function addToCart(product) {
     if (!product || product.stok <= 0) return
-    setCart((current) => {
-      const next = {
-        ...current,
-        [product.id]: {
-          product,
-          quantity: Math.min((current[product.id]?.quantity ?? 0) + 1, product.stok),
-        },
-      }
-      writeCart(next)
-      return next
-    })
+    try {
+      await addCartItem(product.id)
+      setCart(await getCart())
+      setCartError('')
+    } catch (error) {
+      setCartError(error.message)
+    }
   }
 
   return (
@@ -76,6 +80,7 @@ export default function Beranda() {
               Lihat keranjang ({cartCount})
             </Link>
           )}
+          {cartError && <p className="catalog__empty" role="alert">{cartError}</p>}
 
           {loading ? (
             <p className="catalog__empty">Memuat barang dari database...</p>

@@ -1,36 +1,56 @@
-const CART_STORAGE_KEY = 'toko-rejeki-moro-cart'
+import { api } from './api.js'
 
-export function readCart() {
-  try {
-    const stored = localStorage.getItem(CART_STORAGE_KEY)
-    if (!stored) return {}
-
-    const storedCart = JSON.parse(stored)
-    if (!storedCart || typeof storedCart !== 'object' || Array.isArray(storedCart)) return {}
-
-    return Object.fromEntries(
-      Object.entries(storedCart).filter(
-        ([, item]) =>
-          item &&
-          typeof item === 'object' &&
-          item.product &&
-          typeof item.product === 'object' &&
-          Number.isFinite(Number(item.quantity)) &&
-          Number(item.quantity) > 0,
-      ),
-    )
-  } catch (error) {
-    console.error('Gagal membaca keranjang dari penyimpanan browser:', error)
-    return {}
-  }
+function getImageUrl(path) {
+  if (!path) return null
+  if (path.startsWith('/')) return path
+  if (path.startsWith('uploads/')) return `/${path}`
+  return `/uploads/barang/${path}`
 }
 
-export function writeCart(cart) {
-  try {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart))
-  } catch (error) {
-    console.error('Gagal menyimpan keranjang ke penyimpanan browser:', error)
+export async function getCart() {
+  const data = await api('/keranjang/daftar')
+  if (!Array.isArray(data?.items)) {
+    throw new Error('Format respons keranjang dari server tidak valid.')
   }
+
+  return Object.fromEntries(
+    data.items.map((item) => [
+      String(item.id_barang),
+      {
+        product: {
+          id: item.id_barang,
+          nama: item.nama_barang,
+          kategori: '',
+          harga: Number(item.harga),
+          stok: Number(item.stok),
+          image: getImageUrl(item.foto_barang),
+        },
+        quantity: Number(item.jumlah),
+        available: Boolean(item.tersedia),
+      },
+    ]),
+  )
+}
+
+export function addCartItem(idBarang, jumlah = 1) {
+  return api('/keranjang/tambah', {
+    method: 'POST',
+    body: { id_barang: idBarang, jumlah },
+  })
+}
+
+export function updateCartItem(idBarang, jumlah) {
+  return api('/keranjang/ubah', {
+    method: 'PUT',
+    body: { id_barang: idBarang, jumlah },
+  })
+}
+
+export function removeCartItem(idBarang) {
+  return api('/keranjang/hapus', {
+    method: 'DELETE',
+    body: { id_barang: idBarang },
+  })
 }
 
 export function getCartCount(cart) {
