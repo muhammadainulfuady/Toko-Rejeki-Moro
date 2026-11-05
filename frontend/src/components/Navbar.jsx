@@ -1,38 +1,40 @@
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { getSession, logout } from '../services/auth.js'
-import { CartIcon, UserIcon } from './icons.jsx'
-import '../styles/layout.css'
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { getSession, logout } from "../services/auth.js";
+import { CartIcon, UserIcon } from "./icons.jsx";
+import "../styles/layout.css";
 
 export default function Navbar({
-  search = '',
+  search = "",
   onSearchChange,
   cartCount = 0,
   showSearch,
   containerClass,
 }) {
-  const navigate = useNavigate()
-  const location = useLocation()
-  const session = getSession()
+  const navigate = useNavigate();
+  const location = useLocation();
+  const session = getSession();
 
   const isSellerPage =
-    location.pathname.startsWith('/tambah-barang') ||
-    location.pathname.startsWith('/kelola-stok') ||
-    location.pathname.startsWith('/admin')
-  const isSeller = session?.role === 'penjual' || isSellerPage
+    location.pathname.startsWith("/tambah-barang") ||
+    location.pathname.startsWith("/kelola-stok") ||
+    location.pathname.startsWith("/admin");
+  const isSeller = session?.role === "penjual" || isSellerPage;
 
   const shouldShowSearch =
-    showSearch !== undefined ? showSearch : location.pathname === '/' && !isSellerPage
+    showSearch !== undefined
+      ? showSearch
+      : location.pathname === "/" && !isSellerPage;
 
   async function handleLogout() {
-    await logout()
-    navigate('/login')
+    await logout();
+    navigate("/login");
   }
 
   const linkClass = ({ isActive }) =>
-    'navbar__link' + (isActive ? ' navbar__link--active' : '')
+    "navbar__link" + (isActive ? " navbar__link--active" : "");
 
-  const displayName = session?.nama || (isSeller ? 'Penjual' : 'Tamu')
-  const innerClass = containerClass || 'container'
+  const displayName = session?.nama || (isSeller ? "Penjual" : "Tamu");
+  const innerClass = containerClass || "container";
 
   return (
     <header className="navbar">
@@ -74,16 +76,19 @@ export default function Navbar({
 
         <div
           className="navbar__actions"
-          style={{ marginLeft: shouldShowSearch ? undefined : 'auto' }}
+          style={{ marginLeft: shouldShowSearch ? undefined : "auto" }}
         >
           {!isSeller && (
             <button
               type="button"
               className="icon-btn"
               aria-label={`Keranjang, ${cartCount} barang`}
+              onClick={() => navigate("/keranjang")}
             >
               <CartIcon />
-              {cartCount > 0 && <span className="icon-btn__badge">{cartCount}</span>}
+              {cartCount > 0 && (
+                <span className="icon-btn__badge">{cartCount}</span>
+              )}
             </button>
           )}
           <span className="navbar__user">{displayName}</span>
@@ -96,5 +101,5 @@ export default function Navbar({
         </div>
       </div>
     </header>
-  )
+  );
 }
