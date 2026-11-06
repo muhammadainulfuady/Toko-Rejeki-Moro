@@ -11,6 +11,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendResponse('error', 405, 'Method tidak diizinkan. Gunakan POST', null);
 }
 
+// Inisialisasi session PHP jika belum aktif
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Proteksi hak akses khusus Pembeli (Penjual ditolak)
 requireRole('Pembeli');
 $idPengguna = filter_var($_SESSION['user']['id_pengguna'] ?? null, FILTER_VALIDATE_INT);
 if ($idPengguna === false || $idPengguna === null || $idPengguna < 1) {

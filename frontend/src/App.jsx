@@ -56,7 +56,7 @@ export default function App() {
       <Route
         path="/keranjang"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute roles={['pembeli']}>
             <Cart />
           </ProtectedRoute>
         }
