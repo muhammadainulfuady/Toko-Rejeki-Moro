@@ -7,6 +7,8 @@ import Admin from './pages/Admin.jsx'
 import TambahBarang from './pages/TambahBarang.jsx'
 import KelolaStok from './pages/KelolaStok.jsx'
 import Cart from './pages/Cart.jsx'
+import Checkout from './pages/Checkout.jsx'
+import PaymentSuccess from './pages/PaymentSuccess.jsx'
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
 import GuestRoute from './routes/GuestRoute.jsx'
 import { checkSession, getSession } from './services/auth.js'
@@ -58,6 +60,22 @@ export default function App() {
         element={
           <ProtectedRoute roles={['pembeli']}>
             <Cart />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/checkout"
+        element={
+          <ProtectedRoute roles={['pembeli']}>
+            <Checkout />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/pembayaran-berhasil"
+        element={
+          <ProtectedRoute roles={['pembeli']}>
+            <PaymentSuccess />
           </ProtectedRoute>
         }
       />

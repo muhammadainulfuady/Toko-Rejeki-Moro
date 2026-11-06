@@ -5,7 +5,7 @@ import HeroSection from '../components/HeroSection.jsx'
 import CategoryTabs from '../components/CategoryTabs.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { CATEGORIES, getCategories, getProducts } from '../services/products.js'
-import { getCartCount, readCart, writeCart } from '../services/cart.js'
+import { addCartItem, getCart, getCartCount } from '../services/cart.js'
 import { Link } from 'react-router-dom'
 import '../styles/layout.css'
 import '../styles/beranda.css'
@@ -16,18 +16,31 @@ export default function Beranda() {
   const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState('Semua')
   const [search, setSearch] = useState('')
-  // Keranjang disimpan di browser agar tetap tersedia saat membuka halaman keranjang.
-  const [cart, setCart] = useState(readCart)
+  const [cart, setCart] = useState({ items: [], totalSubtotal: 0 })
+  const [cartError, setCartError] = useState('')
+  const [cartActionError, setCartActionError] = useState('')
+  const [addingProductId, setAddingProductId] = useState(null)
 
   useEffect(() => {
     let active = true
 
-    Promise.all([getProducts(), getCategories()]).then(([prodData, katData]) => {
-      if (!active) return
-      setProducts(prodData)
-      setCategories(katData)
-      setLoading(false)
-    })
+    Promise.all([getProducts(), getCategories()])
+      .then(([prodData, katData]) => {
+        if (!active) return
+        setProducts(prodData)
+        setCategories(katData)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    getCart()
+      .then((cartData) => {
+        if (active) setCart(cartData)
+      })
+      .catch((error) => {
+        if (active) setCartError(error.message)
+      })
 
     return () => {
       active = false
@@ -43,19 +56,19 @@ export default function Beranda() {
 
   const cartCount = getCartCount(cart)
 
-  function addToCart(product) {
+  async function addToCart(product) {
     if (!product || product.stok <= 0) return
-    setCart((current) => {
-      const next = {
-        ...current,
-        [product.id]: {
-          product,
-          quantity: Math.min((current[product.id]?.quantity ?? 0) + 1, product.stok),
-        },
-      }
-      writeCart(next)
-      return next
-    })
+    setAddingProductId(product.id)
+    setCartActionError('')
+    try {
+      await addCartItem(product.id)
+      setCart(await getCart())
+      setCartError('')
+    } catch (error) {
+      setCartActionError(error.message)
+    } finally {
+      setAddingProductId(null)
+    }
   }
 
   return (
@@ -76,6 +89,8 @@ export default function Beranda() {
               Lihat keranjang ({cartCount})
             </Link>
           )}
+          {cartError && <p className="catalog__empty" role="alert">Keranjang tidak dapat dimuat: {cartError}</p>}
+          {cartActionError && <p className="catalog__empty" role="alert">{cartActionError}</p>}
 
           {loading ? (
             <p className="catalog__empty">Memuat barang dari database...</p>
@@ -84,7 +99,12 @@ export default function Beranda() {
           ) : (
             <div className="grid">
               {visible.map((p) => (
-                <ProductCard key={p.id} product={p} onAdd={addToCart} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  onAdd={addToCart}
+                  adding={addingProductId === p.id}
+                />
               ))}
             </div>
           )}
