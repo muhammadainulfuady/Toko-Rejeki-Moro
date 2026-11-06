@@ -5,6 +5,8 @@ import HeroSection from '../components/HeroSection.jsx'
 import CategoryTabs from '../components/CategoryTabs.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { CATEGORIES, getCategories, getProducts } from '../services/products.js'
+import { getCartCount, readCart, writeCart } from '../services/cart.js'
+import { Link } from 'react-router-dom'
 import '../styles/layout.css'
 import '../styles/beranda.css'
 
@@ -14,9 +16,8 @@ export default function Beranda() {
   const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState('Semua')
   const [search, setSearch] = useState('')
-  // Keranjang sementara di state ({ idBarang: jumlah }). Keranjang yang
-  // sebenarnya dikerjakan di PPL-09 (Sprint 2).
-  const [cart, setCart] = useState({})
+  // Keranjang disimpan di browser agar tetap tersedia saat membuka halaman keranjang.
+  const [cart, setCart] = useState(readCart)
 
   useEffect(() => {
     let active = true
@@ -40,15 +41,21 @@ export default function Beranda() {
       p.nama.toLowerCase().includes(keyword),
   )
 
-  const cartCount = Object.values(cart).reduce((sum, qty) => sum + qty, 0)
+  const cartCount = getCartCount(cart)
 
   function addToCart(product) {
     if (!product || product.stok <= 0) return
-    setCart((c) => ({
-      ...c,
-      // Jumlah tidak boleh melebihi stok
-      [product.id]: Math.min((c[product.id] ?? 0) + 1, product.stok),
-    }))
+    setCart((current) => {
+      const next = {
+        ...current,
+        [product.id]: {
+          product,
+          quantity: Math.min((current[product.id]?.quantity ?? 0) + 1, product.stok),
+        },
+      }
+      writeCart(next)
+      return next
+    })
   }
 
   return (
@@ -64,6 +71,11 @@ export default function Beranda() {
           <p className="catalog__sub">
             {category === 'Semua' ? 'Barang yang tersedia di warung' : `Kategori: ${category}`}
           </p>
+          {cartCount > 0 && (
+            <Link className="catalog__cart-link" to="/keranjang">
+              Lihat keranjang ({cartCount})
+            </Link>
+          )}
 
           {loading ? (
             <p className="catalog__empty">Memuat barang dari database...</p>

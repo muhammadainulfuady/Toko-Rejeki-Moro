@@ -23,12 +23,18 @@
     {
       "name": "Kategori Barang",
       "description": "Daftar kategori untuk kebutuhan barang."
+    },
+    {
+      "name": "PPL-09 Keranjang Belanja",
+      "description": "Endpoint pengelolaan keranjang belanja Pembeli (Tabel keranjang — Issue PPL-09)"
     }
   ],
   "paths": {
     "/barang/daftar": {
       "get": {
-        "tags": ["PPL-03 Ubah & Hapus Barang"],
+        "tags": [
+          "PPL-03 Ubah & Hapus Barang"
+        ],
         "summary": "Daftar barang aktif",
         "description": "Mengambil barang dengan `status_aktif = 1`, beserta nama kategorinya.",
         "responses": {
@@ -39,12 +45,22 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "status": { "type": "string", "example": "OK" },
-                    "code": { "type": "integer", "example": 200 },
-                    "message": { "type": "string" },
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string"
+                    },
                     "data": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/Barang" }
+                      "items": {
+                        "$ref": "#/components/schemas/Barang"
+                      }
                     }
                   }
                 }
@@ -55,7 +71,9 @@
             "description": "Kesalahan database",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 500,
@@ -70,14 +88,18 @@
     },
     "/barang/ubah": {
       "put": {
-        "tags": ["PPL-03 Ubah & Hapus Barang"],
+        "tags": [
+          "PPL-03 Ubah & Hapus Barang"
+        ],
         "summary": "Ubah data barang",
         "description": "Memerlukan sesi PHP aktif dengan role Penjual. Request multipart PUT dibaca dari body mentah karena PHP tidak mengisi `$_FILES` untuk PUT pada banyak versi. Foto opsional; format JPG, PNG, atau WEBP, maksimal 5 MB. File foto lama dihapus setelah perubahan database berhasil.",
         "requestBody": {
           "required": true,
           "content": {
             "multipart/form-data": {
-              "schema": { "$ref": "#/components/schemas/UbahBarangRequest" }
+              "schema": {
+                "$ref": "#/components/schemas/UbahBarangRequest"
+              }
             },
             "application/json": {
               "schema": {
@@ -90,11 +112,26 @@
                   "stok"
                 ],
                 "properties": {
-                  "id_barang": { "type": "integer", "minimum": 1 },
-                  "nama_barang": { "type": "string", "maxLength": 150 },
-                  "id_kategori": { "type": "integer", "minimum": 1 },
-                  "harga": { "type": "integer", "minimum": 1 },
-                  "stok": { "type": "integer", "minimum": 0 }
+                  "id_barang": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "nama_barang": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "id_kategori": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "harga": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "stok": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
                 }
               }
             }
@@ -115,7 +152,9 @@
             "description": "Validasi field gagal atau kategori tidak ditemukan",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 400,
@@ -129,7 +168,9 @@
             "description": "Sesi login tidak aktif",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 401,
@@ -143,7 +184,9 @@
             "description": "Role bukan Penjual",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 403,
@@ -157,7 +200,9 @@
             "description": "Barang aktif tidak ditemukan",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 404,
@@ -171,7 +216,9 @@
             "description": "Foto melebihi 5 MB",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 413,
@@ -185,7 +232,9 @@
             "description": "Format foto atau content type tidak didukung",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 415,
@@ -199,7 +248,9 @@
             "description": "Kesalahan database atau penyimpanan foto",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 500,
@@ -214,7 +265,9 @@
     },
     "/barang/hapus": {
       "delete": {
-        "tags": ["PPL-03 Ubah & Hapus Barang"],
+        "tags": [
+          "PPL-03 Ubah & Hapus Barang"
+        ],
         "summary": "Soft-delete barang",
         "description": "Memerlukan sesi PHP aktif dengan role Penjual. Mengubah `status_aktif` menjadi `0`; baris barang tidak dihapus permanen.",
         "requestBody": {
@@ -223,12 +276,19 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["id_barang"],
+                "required": [
+                  "id_barang"
+                ],
                 "properties": {
-                  "id_barang": { "type": "integer", "minimum": 1 }
+                  "id_barang": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
                 }
               },
-              "example": { "id_barang": 1 }
+              "example": {
+                "id_barang": 1
+              }
             }
           }
         },
@@ -247,7 +307,9 @@
             "description": "ID barang tidak valid",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 400,
@@ -261,7 +323,9 @@
             "description": "Sesi login tidak aktif",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 401,
@@ -275,7 +339,9 @@
             "description": "Role bukan Penjual",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 403,
@@ -289,7 +355,9 @@
             "description": "Barang aktif tidak ditemukan",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 404,
@@ -303,7 +371,9 @@
             "description": "Kesalahan database",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 500,
@@ -318,7 +388,9 @@
     },
     "/kategori/daftar": {
       "get": {
-        "tags": ["Kategori Barang"],
+        "tags": [
+          "Kategori Barang"
+        ],
         "summary": "Daftar kategori",
         "responses": {
           "200": {
@@ -328,12 +400,22 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "status": { "type": "string", "example": "OK" },
-                    "code": { "type": "integer", "example": 200 },
-                    "message": { "type": "string" },
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string"
+                    },
                     "data": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/Kategori" }
+                      "items": {
+                        "$ref": "#/components/schemas/Kategori"
+                      }
                     }
                   }
                 }
@@ -344,7 +426,9 @@
             "description": "Kesalahan database",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
                 "example": {
                   "status": "error",
                   "code": 500,
@@ -359,7 +443,9 @@
     },
     "/auth/register": {
       "post": {
-        "tags": ["PPL-01 Registrasi Dan Login"],
+        "tags": [
+          "PPL-01 Registrasi Dan Login"
+        ],
         "summary": "Registrasi akun pengguna baru (PPL-01)",
         "description": "Mendaftarkan akun Pembeli baru menggunakan `nama`, `no_whatsapp`, dan `password`. Secara otomatis menetapkan `peran` menjadi `Pembeli`.",
         "requestBody": {
@@ -452,7 +538,9 @@
     },
     "/auth/login": {
       "post": {
-        "tags": ["PPL-01 Registrasi Dan Login"],
+        "tags": [
+          "PPL-01 Registrasi Dan Login"
+        ],
         "summary": "Login pengguna Penjual / Pembeli (PPL-01)",
         "description": "Autentikasi pengguna menggunakan `no_whatsapp` dan `password`. Mengembalikan data pengguna beserta `peran` (`Penjual` atau `Pembeli`).",
         "requestBody": {
@@ -560,7 +648,9 @@
     },
     "/auth/me": {
       "get": {
-        "tags": ["PPL-01 Registrasi Dan Login"],
+        "tags": [
+          "PPL-01 Registrasi Dan Login"
+        ],
         "summary": "Cek sesi login & hak akses peran saat ini (PPL-01)",
         "description": "Mengambil data pengguna yang sedang aktif login di session PHP beserta `peran` (`Penjual` / `Pembeli`).",
         "responses": {
@@ -606,7 +696,9 @@
     },
     "/auth/logout": {
       "post": {
-        "tags": ["PPL-01 Registrasi Dan Login"],
+        "tags": [
+          "PPL-01 Registrasi Dan Login"
+        ],
         "summary": "Logout pengguna (PPL-01)",
         "description": "Menghapus sesi login pengguna yang sedang aktif.",
         "responses": {
@@ -626,10 +718,11 @@
         }
       }
     },
-
     "/barang": {
       "get": {
-        "tags": ["PPL-02 Pengelolaan Barang"],
+        "tags": [
+          "PPL-02 Pengelolaan Barang"
+        ],
         "summary": "Ambil daftar barang aktif untuk katalog Beranda (PPL-02)",
         "description": "Mengambil semua daftar barang yang berstatus aktif beserta nama kategorinya, diurutkan dari barang terbaru.",
         "responses": {
@@ -664,7 +757,9 @@
     },
     "/barang/create": {
       "post": {
-        "tags": ["PPL-02 Pengelolaan Barang"],
+        "tags": [
+          "PPL-02 Pengelolaan Barang"
+        ],
         "summary": "Tambah barang baru beserta upload foto (PPL-02)",
         "description": "Menyimpan data barang baru ke database dan mengunggah foto produk ke folder `/uploads/barang/`. Wajib menggunakan format `multipart/form-data`.",
         "requestBody": {
@@ -767,13 +862,441 @@
           }
         }
       }
+    },
+    "/keranjang/daftar": {
+      "get": {
+        "tags": [
+          "PPL-09 Keranjang Belanja"
+        ],
+        "summary": "Daftar keranjang belanja Pembeli",
+        "description": "Mengambil seluruh item keranjang milik Pembeli yang sedang login beserta subtotal dan total harga.",
+        "responses": {
+          "200": {
+            "description": "Daftar keranjang berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Daftar keranjang berhasil diambil"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "": "#/components/schemas/ItemKeranjang"
+                          }
+                        },
+                        "total_subtotal": {
+                          "type": "integer",
+                          "example": 28000
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 401,
+                  "message": "Anda belum login. Akses ditolak.",
+                  "data": null
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Bukan role Pembeli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 403,
+                  "message": "Akses ditolak. Fitur ini khusus untuk Pembeli",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/keranjang/tambah": {
+      "post": {
+        "tags": [
+          "PPL-09 Keranjang Belanja"
+        ],
+        "summary": "Tambah barang ke keranjang",
+        "description": "Menambahkan kuantitas barang ke keranjang Pembeli dengan validasi sisa stok.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "": "#/components/schemas/TambahKeranjangRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Barang berhasil ditambahkan ke keranjang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Barang berhasil ditambahkan ke keranjang"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id_barang": {
+                          "type": "integer",
+                          "example": 2
+                        },
+                        "jumlah": {
+                          "type": "integer",
+                          "example": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi input gagal atau jumlah melebihi sisa stok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 400,
+                  "message": "Jumlah barang melebihi sisa stok",
+                  "data": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (bukan Pembeli)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Barang tidak ditemukan atau tidak aktif",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 404,
+                  "message": "Barang tidak ditemukan",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/keranjang/ubah": {
+      "put": {
+        "tags": [
+          "PPL-09 Keranjang Belanja"
+        ],
+        "summary": "Ubah jumlah barang di keranjang",
+        "description": "Menetapkan jumlah baru item barang di keranjang Pembeli (minimal 1 dan tidak melebihi stok).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "": "#/components/schemas/UbahKeranjangRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kuantitas keranjang berhasil diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Jumlah barang di keranjang berhasil diubah"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id_barang": {
+                          "type": "integer",
+                          "example": 2
+                        },
+                        "jumlah": {
+                          "type": "integer",
+                          "example": 3
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Jumlah tidak valid atau melebihi stok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Bukan Pembeli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Barang tidak ditemukan di keranjang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/keranjang/hapus": {
+      "delete": {
+        "tags": [
+          "PPL-09 Keranjang Belanja"
+        ],
+        "summary": "Hapus barang dari keranjang",
+        "description": "Menghapus item barang tertentu dari keranjang Pembeli.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "": "#/components/schemas/HapusKeranjangRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Barang berhasil dihapus dari keranjang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Barang berhasil dihapus dari keranjang"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id_barang": {
+                          "type": "integer",
+                          "example": 2
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ID barang tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Bukan Pembeli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Barang tidak ditemukan di keranjang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
       "RegisterRequest": {
         "type": "object",
-        "required": ["nama", "no_whatsapp", "password"],
+        "required": [
+          "nama",
+          "no_whatsapp",
+          "password"
+        ],
         "properties": {
           "nama": {
             "type": "string",
@@ -791,7 +1314,10 @@
       },
       "LoginRequest": {
         "type": "object",
-        "required": ["no_whatsapp", "password"],
+        "required": [
+          "no_whatsapp",
+          "password"
+        ],
         "properties": {
           "no_whatsapp": {
             "type": "string",
@@ -804,13 +1330,34 @@
       },
       "UbahBarangRequest": {
         "type": "object",
-        "required": ["id_barang", "nama_barang", "id_kategori", "harga", "stok"],
+        "required": [
+          "id_barang",
+          "nama_barang",
+          "id_kategori",
+          "harga",
+          "stok"
+        ],
         "properties": {
-          "id_barang": { "type": "integer", "minimum": 1 },
-          "nama_barang": { "type": "string", "maxLength": 150 },
-          "id_kategori": { "type": "integer", "minimum": 1 },
-          "harga": { "type": "integer", "minimum": 1 },
-          "stok": { "type": "integer", "minimum": 0 },
+          "id_barang": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "nama_barang": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "id_kategori": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "harga": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "stok": {
+            "type": "integer",
+            "minimum": 0
+          },
           "foto_barang": {
             "type": "string",
             "format": "binary",
@@ -821,39 +1368,86 @@
       "Barang": {
         "type": "object",
         "properties": {
-          "id_barang": { "type": "integer", "example": 1 },
-          "id_kategori": { "type": "integer", "example": 2 },
-          "nama_kategori": { "type": "string", "example": "Sembako" },
-          "nama_barang": { "type": "string", "example": "Beras Pulen 5 Kg" },
-          "harga": { "type": "integer", "example": 72000 },
-          "stok": { "type": "integer", "example": 8 },
-          "berat_gram": { "type": "integer", "example": 5000 },
+          "id_barang": {
+            "type": "integer",
+            "example": 1
+          },
+          "id_kategori": {
+            "type": "integer",
+            "example": 2
+          },
+          "nama_kategori": {
+            "type": "string",
+            "example": "Sembako"
+          },
+          "nama_barang": {
+            "type": "string",
+            "example": "Beras Pulen 5 Kg"
+          },
+          "harga": {
+            "type": "integer",
+            "example": 72000
+          },
+          "stok": {
+            "type": "integer",
+            "example": 8
+          },
+          "berat_gram": {
+            "type": "integer",
+            "example": 5000
+          },
           "foto_barang": {
             "type": "string",
             "example": "uploads/barang/beras.jpg"
           },
-          "status_aktif": { "type": "boolean", "example": true }
+          "status_aktif": {
+            "type": "boolean",
+            "example": true
+          }
         }
       },
       "Kategori": {
         "type": "object",
         "properties": {
-          "id_kategori": { "type": "integer", "example": 2 },
-          "nama_kategori": { "type": "string", "example": "Sembako" }
+          "id_kategori": {
+            "type": "integer",
+            "example": 2
+          },
+          "nama_kategori": {
+            "type": "string",
+            "example": "Sembako"
+          }
         }
       },
       "BarangMutationResponse": {
         "type": "object",
         "properties": {
-          "status": { "type": "string", "example": "OK" },
-          "code": { "type": "integer", "example": 200 },
-          "message": { "type": "string" },
+          "status": {
+            "type": "string",
+            "example": "OK"
+          },
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "message": {
+            "type": "string"
+          },
           "data": {
             "type": "object",
             "properties": {
-              "id_barang": { "type": "integer", "example": 1 },
-              "foto_lama_dihapus": { "type": "boolean", "example": true },
-              "status_aktif": { "type": "boolean", "example": false }
+              "id_barang": {
+                "type": "integer",
+                "example": 1
+              },
+              "foto_lama_dihapus": {
+                "type": "boolean",
+                "example": true
+              },
+              "status_aktif": {
+                "type": "boolean",
+                "example": false
+              }
             }
           }
         }
@@ -875,7 +1469,10 @@
           },
           "peran": {
             "type": "string",
-            "enum": ["Penjual", "Pembeli"],
+            "enum": [
+              "Penjual",
+              "Pembeli"
+            ],
             "example": "Pembeli"
           }
         }
@@ -919,6 +1516,95 @@
             "type": "object",
             "nullable": true,
             "example": null
+          }
+        }
+      },
+      "TambahKeranjangRequest": {
+        "type": "object",
+        "required": [
+          "id_barang"
+        ],
+        "properties": {
+          "id_barang": {
+            "type": "integer",
+            "example": 2,
+            "description": "ID barang yang ingin dimasukkan ke keranjang"
+          },
+          "jumlah": {
+            "type": "integer",
+            "example": 1,
+            "default": 1,
+            "description": "Jumlah kuantitas yang ditambahkan (minimal 1)"
+          }
+        }
+      },
+      "UbahKeranjangRequest": {
+        "type": "object",
+        "required": [
+          "id_barang",
+          "jumlah"
+        ],
+        "properties": {
+          "id_barang": {
+            "type": "integer",
+            "example": 2,
+            "description": "ID barang di keranjang"
+          },
+          "jumlah": {
+            "type": "integer",
+            "example": 3,
+            "description": "Kuantitas baru (minimal 1)"
+          }
+        }
+      },
+      "HapusKeranjangRequest": {
+        "type": "object",
+        "required": [
+          "id_barang"
+        ],
+        "properties": {
+          "id_barang": {
+            "type": "integer",
+            "example": 2,
+            "description": "ID barang yang akan dihapus dari keranjang"
+          }
+        }
+      },
+      "ItemKeranjang": {
+        "type": "object",
+        "properties": {
+          "id_barang": {
+            "type": "integer",
+            "example": 2
+          },
+          "nama_barang": {
+            "type": "string",
+            "example": "Minyak Goreng 1L"
+          },
+          "harga": {
+            "type": "integer",
+            "example": 14000
+          },
+          "jumlah": {
+            "type": "integer",
+            "example": 2
+          },
+          "stok": {
+            "type": "integer",
+            "example": 50
+          },
+          "foto_barang": {
+            "type": "string",
+            "nullable": true,
+            "example": "barang_sample_2.jpg"
+          },
+          "tersedia": {
+            "type": "boolean",
+            "example": true
+          },
+          "subtotal": {
+            "type": "integer",
+            "example": 28000
           }
         }
       }

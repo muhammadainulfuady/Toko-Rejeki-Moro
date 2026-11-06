@@ -6,6 +6,7 @@ import Beranda from './pages/Beranda.jsx'
 import Admin from './pages/Admin.jsx'
 import TambahBarang from './pages/TambahBarang.jsx'
 import KelolaStok from './pages/KelolaStok.jsx'
+import Cart from './pages/Cart.jsx'
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
 import GuestRoute from './routes/GuestRoute.jsx'
 import { checkSession, getSession } from './services/auth.js'
@@ -49,6 +50,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <Beranda />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/keranjang"
+        element={
+          <ProtectedRoute roles={['pembeli']}>
+            <Cart />
           </ProtectedRoute>
         }
       />
