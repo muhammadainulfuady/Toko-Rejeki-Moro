@@ -5,7 +5,7 @@ function formatRupiah(n) {
   return 'Rp ' + Number(n).toLocaleString('id-ID')
 }
 
-export default function ProductCard({ product, onAdd }) {
+export default function ProductCard({ product, onAdd, adding = false }) {
   const [imgFailed, setImgFailed] = useState(false)
   const soldOut = product.stok <= 0
 
@@ -33,10 +33,10 @@ export default function ProductCard({ product, onAdd }) {
         <button
           type="button"
           className="cta cta--block"
-          disabled={soldOut}
+          disabled={soldOut || adding}
           onClick={() => onAdd(product)}
         >
-          Tambah ke Keranjang
+          {adding ? 'Menambahkan...' : 'Tambah ke Keranjang'}
         </button>
       </div>
     </article>

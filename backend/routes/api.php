@@ -43,4 +43,8 @@ $router->delete('/app/v1/keranjang/hapus',  'keranjang/delete.php');
 // ==========================================
 $router->get('/app/v1/kategori/daftar', 'kategori/list.php');
 
+// ==========================================
+// PPL-10: Checkout & Pesanan Pembeli
+// ==========================================
+$router->post('/app/v1/pesanan/create', 'pesanan/checkOut.php');
 return $router;

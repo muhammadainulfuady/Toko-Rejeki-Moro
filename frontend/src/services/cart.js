@@ -1,38 +1,66 @@
-const CART_STORAGE_KEY = 'toko-rejeki-moro-cart'
+import { api } from './api.js'
 
-export function readCart() {
-  try {
-    const stored = localStorage.getItem(CART_STORAGE_KEY)
-    if (!stored) return {}
+export async function getCart() {
+  const data = await api('/keranjang/daftar')
+  if (!data || !Array.isArray(data.items)) {
+    throw new Error('Format data keranjang dari server tidak valid.')
+  }
 
-    const storedCart = JSON.parse(stored)
-    if (!storedCart || typeof storedCart !== 'object' || Array.isArray(storedCart)) return {}
-
-    return Object.fromEntries(
-      Object.entries(storedCart).filter(
-        ([, item]) =>
-          item &&
-          typeof item === 'object' &&
-          item.product &&
-          typeof item.product === 'object' &&
-          Number.isFinite(Number(item.quantity)) &&
-          Number(item.quantity) > 0,
-      ),
-    )
-  } catch (error) {
-    console.error('Gagal membaca keranjang dari penyimpanan browser:', error)
-    return {}
+  return {
+    items: data.items.map((item) => ({
+      id: item.id_barang,
+      nama: item.nama_barang,
+      harga: Number(item.harga),
+      quantity: Number(item.jumlah),
+      stok: Number(item.stok),
+      image: item.foto_barang ? `/uploads/barang/${item.foto_barang}` : null,
+      tersedia: Boolean(item.tersedia),
+      subtotal: Number(item.subtotal),
+    })),
+    totalSubtotal: Number(data.total_subtotal),
   }
 }
 
-export function writeCart(cart) {
-  try {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart))
-  } catch (error) {
-    console.error('Gagal menyimpan keranjang ke penyimpanan browser:', error)
+export function addCartItem(productId, quantity = 1) {
+  return api('/keranjang/tambah', {
+    method: 'POST',
+    body: { id_barang: productId, jumlah: quantity },
+  })
+}
+
+export function updateCartItem(productId, quantity) {
+  return api('/keranjang/ubah', {
+    method: 'PUT',
+    body: { id_barang: productId, jumlah: quantity },
+  })
+}
+
+export function removeCartItem(productId) {
+  return api('/keranjang/hapus', {
+    method: 'DELETE',
+    body: { id_barang: productId },
+  })
+}
+
+export async function clearCart(items) {
+  for (const item of items) {
+    await removeCartItem(item.id)
   }
 }
 
 export function getCartCount(cart) {
-  return Object.values(cart).reduce((sum, item) => sum + (Number(item?.quantity) || 0), 0)
+  return (cart?.items ?? []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+}
+
+// === FUNGSI BARU UNTUK CHECKOUT ===
+export function createOrderApi({ alamat_pengiriman, catatan_pesanan, metode_pembayaran }) {
+  // Gunakan api() bawaan proyekmu, BUKAN fetchWithAuth()
+  return api('/pesanan/create', { 
+    method: 'POST',
+    body: {
+      alamat_pengiriman,
+      catatan_pesanan,
+      metode_pembayaran,
+    },
+  })
 }
