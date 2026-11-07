@@ -51,3 +51,16 @@ export async function clearCart(items) {
 export function getCartCount(cart) {
   return (cart?.items ?? []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
 }
+
+// === FUNGSI BARU UNTUK CHECKOUT ===
+export function createOrderApi({ alamat_pengiriman, catatan_pesanan, metode_pembayaran }) {
+  // Gunakan api() bawaan proyekmu, BUKAN fetchWithAuth()
+  return api('/pesanan/create', { 
+    method: 'POST',
+    body: {
+      alamat_pengiriman,
+      catatan_pesanan,
+      metode_pembayaran,
+    },
+  })
+}

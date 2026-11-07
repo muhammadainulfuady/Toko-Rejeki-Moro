@@ -12,7 +12,7 @@ import {
   UserIcon,
 } from '../components/icons.jsx'
 import { getSession } from '../services/auth.js'
-import { clearCart, getCart, getCartCount } from '../services/cart.js'
+import { clearCart, getCart, getCartCount, createOrderApi } from '../services/cart.js'
 import { createMockOrderId, saveMockOrder } from '../services/mockCheckout.js'
 import '../styles/layout.css'
 import '../styles/checkout.css'
@@ -82,24 +82,22 @@ export default function Checkout() {
     if (!address.trim() || !paymentMethod || items.length === 0 || hasUnavailableItems || submitting) return
     setSubmitting(true)
 
-    const order = {
-      id: createMockOrderId(),
-      items,
-      address: address.trim(),
-      note: note.trim(),
-      paymentMethod,
-      subtotal,
-      shippingFee: SHIPPING_FEE,
-      total: subtotal + SHIPPING_FEE,
-      statusPayment: 'Dibayar',
-      statusOrder: 'Masuk Antrean',
-    }
-
     try {
-      await clearCart(items)
-      saveMockOrder(order)
+      const responseData = await createOrderApi({
+        alamat_pengiriman: address.trim(),
+        catatan_pesanan: note.trim(),
+        metode_pembayaran: paymentMethod.toUpperCase(),
+      })
+
+      // TAMBAHKAN INI: Untuk melihat apa yang dikembalikan backend
+      console.log("Respon Backend:", responseData);
+
+      // Kadang harus responseData.data tergantung setingan api.js kamu
+      saveMockOrder(responseData)
       navigate('/pembayaran-berhasil')
     } catch (error) {
+      // TAMBAHKAN INI: Untuk melihat error aslinya
+      console.error("Gagal Pindah Halaman:", error);
       setSubmitError(error.message)
     } finally {
       setSubmitting(false)
