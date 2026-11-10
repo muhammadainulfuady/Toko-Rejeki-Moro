@@ -6,11 +6,41 @@ import CategoryTabs from '../components/CategoryTabs.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { CATEGORIES, getCategories, getProducts } from '../services/products.js'
 import { addCartItem, getCart, getCartCount } from '../services/cart.js'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'  
+import { logout } from '../services/auth.js'  
 import '../styles/layout.css'
 import '../styles/beranda.css'
 
+ 
+const modalStyles = {
+  overlay: {
+    position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.45)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    zIndex: 1000, padding: 16,
+  },
+  box: {
+    background: '#fff', borderRadius: 12, padding: '24px 24px 20px',
+    width: '100%', maxWidth: 380, textAlign: 'center',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)', color: 'var(--ink)',
+  },
+  title: { margin: '0 0 8px', fontSize: 20 },
+  text: { margin: '0 0 20px', color: 'var(--muted)' },
+  actions: { display: 'flex', gap: 12, justifyContent: 'center' },
+  cancel: {
+    height: 40, padding: '0 18px', border: '1px solid #ddd', borderRadius: 8,
+    background: '#fff', color: 'var(--ink)', fontWeight: 600, cursor: 'pointer',
+  },
+  confirm: {
+    height: 40, padding: '0 18px', border: 'none', borderRadius: 8,
+    background: 'var(--red)', color: '#fff', fontWeight: 600, cursor: 'pointer',
+  },
+}
+
 export default function Beranda() {
+  const navigate = useNavigate() // BARU
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false) // BARU
+  const [loggingOut, setLoggingOut] = useState(false) // BARU
+
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState(CATEGORIES)
   const [loading, setLoading] = useState(true)
@@ -71,8 +101,24 @@ export default function Beranda() {
     }
   }
 
+   
+  function interceptLogoutClick(e) {
+    const btn = e.target.closest('.navbar__actions .outline-btn')
+    if (!btn) return
+    e.preventDefault()
+    e.stopPropagation()
+    setShowLogoutConfirm(true)
+  }
+
+  
+  async function confirmLogout() {
+    setLoggingOut(true)
+    await logout()
+    navigate('/login')
+  }
+
   return (
-    <div className="page">
+    <div className="page" onClickCapture={interceptLogoutClick}> {/* BARU: onClickCapture */}
       <Navbar search={search} onSearchChange={setSearch} cartCount={cartCount} />
 
       <main className="container">
@@ -112,6 +158,40 @@ export default function Beranda() {
       </main>
 
       <Footer />
+
+       
+      {showLogoutConfirm && (
+        <div
+          style={modalStyles.overlay}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-title"
+          onClick={() => !loggingOut && setShowLogoutConfirm(false)}
+        >
+          <div style={modalStyles.box} onClick={(e) => e.stopPropagation()}>
+            <h3 id="logout-title" style={modalStyles.title}>Yakin mau keluar?</h3>
+            <p style={modalStyles.text}>Kamu harus login lagi untuk belanja.</p>
+            <div style={modalStyles.actions}>
+              <button
+                type="button"
+                style={modalStyles.cancel}
+                onClick={() => setShowLogoutConfirm(false)}
+                disabled={loggingOut}
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                style={modalStyles.confirm}
+                onClick={confirmLogout}
+                disabled={loggingOut}
+              >
+                {loggingOut ? 'Keluar...' : 'Ya, keluar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
