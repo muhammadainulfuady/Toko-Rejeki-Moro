@@ -65,7 +65,7 @@ if (!move_uploaded_file($fileTmpPath, $destPath)) {
     sendResponse('error', 500, 'Gagal menyimpan file foto ke server', null);
 }
 
-$fotoPathDb = '/uploads/barang/' . $newFileName;
+$fotoPathDb = $newFileName;
 
 try {
     $stmtInsert = $pdo->prepare("
