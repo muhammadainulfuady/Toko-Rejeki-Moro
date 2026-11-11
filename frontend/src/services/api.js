@@ -28,9 +28,20 @@ export async function api(path, { method = 'GET', body, headers: customHeaders }
     throw new Error('Tidak bisa terhubung ke server. Pastikan backend sudah berjalan.')
   }
 
+  // ✅ MENJADI KODE INI:
   let json = null
   try {
-    json = await res.json()
+    const rawText = await res.text()
+    try {
+      json = JSON.parse(rawText)
+    } catch {
+      // Jika PHP 8.5 mencetak Warning/Deprecated di atas JSON, ambil mulai dari '{' pertama
+      const start = rawText.indexOf('{')
+      const end = rawText.lastIndexOf('}')
+      if (start !== -1 && end !== -1 && end > start) {
+        json = JSON.parse(rawText.slice(start, end + 1))
+      }
+    }
   } catch {
     // bukan JSON
   }

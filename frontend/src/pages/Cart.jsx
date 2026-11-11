@@ -21,6 +21,7 @@ function addProductDetails(cart, products) {
         ...item,
         kategori: product?.kategori ?? 'Barang',
         image: item.image ?? product?.image ?? null,
+        beratGram: Number(product?.berat_gram) || item.beratGram || 100,
       }
     }),
   }
