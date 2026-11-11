@@ -47,4 +47,11 @@ $router->get('/app/v1/kategori/daftar', 'kategori/list.php');
 // PPL-10: Checkout & Pesanan Pembeli
 // ==========================================
 $router->post('/app/v1/pesanan/create', 'pesanan/checkOut.php');
+
+// ==========================================
+// PPL-12: Ongkos Kirim (API Pengiriman RajaOngkir Komerce)
+// ==========================================
+$router->get('/app/v1/ongkir/destinasi', 'ongkir/destinasi.php');
+$router->post('/app/v1/ongkir/hitung',    'ongkir/hitung.php');
+
 return $router;

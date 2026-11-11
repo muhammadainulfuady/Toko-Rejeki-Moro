@@ -27,6 +27,10 @@
     {
       "name": "PPL-09 Keranjang Belanja",
       "description": "Endpoint pengelolaan keranjang belanja Pembeli (Tabel keranjang — Issue PPL-09)"
+    },
+    {
+      "name": "PPL-12 Ongkos Kirim",
+      "description": "Endpoint integrasi API Pengiriman (RajaOngkir Komerce Sandbox) untuk pencarian destinasi domestik dan perhitungan ongkos kirim otomatis (Issue #14 / PPL-12)."
     }
   ],
   "paths": {
@@ -896,7 +900,7 @@
                         "items": {
                           "type": "array",
                           "items": {
-                            "": "#/components/schemas/ItemKeranjang"
+                            "$ref": "#/components/schemas/ItemKeranjang"
                           }
                         },
                         "total_subtotal": {
@@ -915,7 +919,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "example": {
                   "status": "error",
@@ -931,7 +935,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "example": {
                   "status": "error",
@@ -947,7 +951,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -967,7 +971,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "": "#/components/schemas/TambahKeranjangRequest"
+                "$ref": "#/components/schemas/TambahKeranjangRequest"
               }
             }
           }
@@ -1015,7 +1019,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "example": {
                   "status": "error",
@@ -1031,7 +1035,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1041,7 +1045,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1051,7 +1055,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "example": {
                   "status": "error",
@@ -1067,7 +1071,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1087,7 +1091,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "": "#/components/schemas/UbahKeranjangRequest"
+                "$ref": "#/components/schemas/UbahKeranjangRequest"
               }
             }
           }
@@ -1135,7 +1139,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1145,7 +1149,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1155,7 +1159,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1165,7 +1169,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1175,7 +1179,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1195,7 +1199,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "": "#/components/schemas/HapusKeranjangRequest"
+                "$ref": "#/components/schemas/HapusKeranjangRequest"
               }
             }
           }
@@ -1239,7 +1243,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1249,7 +1253,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1259,7 +1263,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1269,7 +1273,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1279,7 +1283,265 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ongkir/destinasi": {
+      "get": {
+        "tags": [
+          "PPL-12 Ongkos Kirim"
+        ],
+        "summary": "Pencarian destinasi domestik (Autocomplete Kota/Kecamatan)",
+        "description": "Mencari data lokasi kecamatan, kota/kabupaten, dan provinsi tujuan di Indonesia berdasarkan kata kunci pencarian menggunakan API RajaOngkir Komerce.",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "description": "Kata kunci pencarian nama kecamatan atau kota (minimal 3 karakter)",
+            "schema": {
+              "type": "string",
+              "example": "sleman"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar destinasi domestik berhasil ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Data destinasi berhasil diambil"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Destinasi"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parameter search tidak valid atau kurang dari 3 karakter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 400,
+                  "message": "Parameter search wajib diisi minimal 3 karakter",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Gagal terhubung ke layanan API Pengiriman / server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 500,
+                  "message": "Gagal terhubung ke layanan API Pengiriman",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ongkir/hitung": {
+      "post": {
+        "tags": [
+          "PPL-12 Ongkos Kirim"
+        ],
+        "summary": "Hitung tarif ongkos kirim otomatis",
+        "description": "Menghitung tarif ongkos kirim secara otomatis dari lokasi asal toko ke subdistrict/kecamatan tujuan pembeli berdasarkan total berat barang (gram) dan kurir yang dipilih (jne, sicepat, pos, jnt).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HitungOngkirRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Daftar pilihan layanan dan tarif ongkir berhasil dihitung",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Tarif ongkos kirim berhasil dihitung"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TarifOngkir"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input request tidak valid (id_tujuan kosong atau berat_gram <= 0)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 400,
+                  "message": "id_tujuan dan berat_gram wajib diisi",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Gagal memproses perhitungan ongkos kirim dari API kurir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 500,
+                  "message": "Gagal menghitung tarif ongkir dari API Pengiriman",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pesanan/create": {
+      "post": {
+        "tags": [
+          "PPL-12 Ongkos Kirim"
+        ],
+        "summary": "Buat Pesanan Baru / Checkout (PPL-10 & PPL-12)",
+        "description": "Membuat pesanan baru dari keranjang belanja pembeli. Biaya ongkos kirim otomatis ditambahkan ke dalam total tagihan (total = subtotal + ongkos_kirim).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuatPesananRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pesanan berhasil dibuat dan ongkos kirim otomatis ditambahkan ke total tagihan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 201
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Pesanan berhasil dibuat"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PesananCreatedData"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Keranjang kosong, barang tidak aktif, atau stok tidak mencukupi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 400,
+                  "message": "Stok barang tidak mencukupi",
+                  "data": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login sebagai Pembeli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 401,
+                  "message": "Sesi pengguna tidak valid, silakan login kembali",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server saat transaksi database",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1605,6 +1867,241 @@
           "subtotal": {
             "type": "integer",
             "example": 28000
+          }
+        }
+      },
+      "Destinasi": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 31517,
+            "description": "ID unik subdistrict / destinasi (RajaOngkir Komerce)"
+          },
+          "label": {
+            "type": "string",
+            "example": "CATUR HARJO, SLEMAN, SLEMAN, DI YOGYAKARTA, 55515",
+            "description": "Format label lengkap alamat untuk tampilan autocomplete"
+          },
+          "subdistrict_name": {
+            "type": "string",
+            "example": "CATUR HARJO",
+            "description": "Nama kelurahan / desa"
+          },
+          "district_name": {
+            "type": "string",
+            "example": "SLEMAN",
+            "description": "Nama kecamatan"
+          },
+          "city_name": {
+            "type": "string",
+            "example": "SLEMAN",
+            "description": "Nama kota / kabupaten"
+          },
+          "province_name": {
+            "type": "string",
+            "example": "DI YOGYAKARTA",
+            "description": "Nama provinsi"
+          },
+          "zip_code": {
+            "type": "string",
+            "example": "55515",
+            "description": "Kode pos"
+          }
+        }
+      },
+      "HitungOngkirRequest": {
+        "type": "object",
+        "required": [
+          "id_tujuan",
+          "berat_gram"
+        ],
+        "properties": {
+          "id_tujuan": {
+            "type": "integer",
+            "example": 31518,
+            "description": "ID subdistrict / kecamatan tujuan dari hasil pencarian destinasi"
+          },
+          "berat_gram": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1000,
+            "description": "Total berat barang dalam satuan gram (minimal 1 gram)"
+          },
+          "kurir": {
+            "type": "string",
+            "example": "jne",
+            "default": "jne",
+            "description": "Kode kurir pengiriman (contoh: jne, sicepat, pos, jnt)"
+          }
+        }
+      },
+      "TarifOngkir": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Jalur Nugraha Ekakurir (JNE)",
+            "description": "Nama lengkap ekspedisi kurir"
+          },
+          "code": {
+            "type": "string",
+            "example": "jne",
+            "description": "Kode kurir ekspedisi"
+          },
+          "service": {
+            "type": "string",
+            "example": "CTC",
+            "description": "Kode jenis layanan pengiriman"
+          },
+          "description": {
+            "type": "string",
+            "example": "JNE City Courier",
+            "description": "Deskripsi jenis layanan"
+          },
+          "cost": {
+            "type": "integer",
+            "example": 9000,
+            "description": "Biaya / tarif ongkos kirim dalam Rupiah"
+          },
+          "etd": {
+            "type": "string",
+            "example": "1-2 hari",
+            "description": "Estimasi waktu sampai pengiriman (hari)"
+          }
+        }
+      },
+      "BuatPesananRequest": {
+        "type": "object",
+        "required": [
+          "alamat_pengiriman",
+          "metode_pembayaran"
+        ],
+        "properties": {
+          "alamat_pengiriman": {
+            "type": "string",
+            "example": "Jl. Raya Telang No. 2, Perum Telang Indah",
+            "description": "Alamat detail penerima (nama jalan, nomor rumah, RT/RW)"
+          },
+          "lokasi_tujuan_id": {
+            "type": "integer",
+            "example": 69569,
+            "description": "ID destinasi dari hasil pencarian /ongkir/destinasi"
+          },
+          "lokasi_tujuan_nama": {
+            "type": "string",
+            "example": "MANYAR SIDOMUKTI, MANYAR, GRESIK, JAWA TIMUR, 61151",
+            "description": "Label lengkap wilayah tujuan dari hasil pencarian"
+          },
+          "kurir": {
+            "type": "string",
+            "example": "JNE - REG",
+            "description": "Ekspedisi dan layanan kurir yang dipilih"
+          },
+          "ongkos_kirim": {
+            "type": "integer",
+            "example": 12000,
+            "description": "Tarif ongkos kirim dari hasil /ongkir/hitung yang otomatis ditambahkan ke total tagihan"
+          },
+          "metode_pembayaran": {
+            "type": "string",
+            "enum": [
+              "COD",
+              "QRIS"
+            ],
+            "example": "COD",
+            "description": "Metode pembayaran pesanan (COD atau QRIS)"
+          },
+          "catatan_pesanan": {
+            "type": "string",
+            "example": "Tolong barang dikemas rapat",
+            "description": "Catatan tambahan pembeli (opsional)"
+          }
+        }
+      },
+      "DetailItemPesanan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama": {
+            "type": "string",
+            "example": "Beras Pulen 5 Kg"
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 2
+          },
+          "harga": {
+            "type": "integer",
+            "example": 72000
+          },
+          "subtotal": {
+            "type": "integer",
+            "example": 144000
+          }
+        }
+      },
+      "PesananCreatedData": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 10
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DetailItemPesanan"
+            }
+          },
+          "address": {
+            "type": "string",
+            "example": "Jl. Raya Telang No. 2"
+          },
+          "destinationId": {
+            "type": "integer",
+            "example": 69569
+          },
+          "destination": {
+            "type": "string",
+            "example": "MANYAR SIDOMUKTI, MANYAR, GRESIK, JAWA TIMUR, 61151"
+          },
+          "courier": {
+            "type": "string",
+            "example": "JNE - REG"
+          },
+          "note": {
+            "type": "string",
+            "example": "Tolong barang dikemas rapat"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "example": "cod"
+          },
+          "subtotal": {
+            "type": "integer",
+            "example": 144000
+          },
+          "shippingFee": {
+            "type": "integer",
+            "example": 12000,
+            "description": "Biaya ongkir otomatis"
+          },
+          "total": {
+            "type": "integer",
+            "example": 156000,
+            "description": "Total tagihan (subtotal + ongkir)"
+          },
+          "statusPayment": {
+            "type": "string",
+            "example": "Dibayar"
+          },
+          "statusOrder": {
+            "type": "string",
+            "example": "Masuk Antrean"
           }
         }
       }
