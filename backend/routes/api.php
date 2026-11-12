@@ -47,4 +47,10 @@ $router->get('/app/v1/kategori/daftar', 'kategori/list.php');
 // PPL-10: Checkout & Pesanan Pembeli
 // ==========================================
 $router->post('/app/v1/pesanan/create', 'pesanan/checkOut.php');
+
+// ==========================================
+// PPL-13: Pembayaran COD & QRIS Midtrans Sandbox
+// ==========================================
+$router->post('/app/v1/pembayaran/checkout', 'pembayaran/checkout.php');
+$router->post('/app/v1/pembayaran/webhook',  'pembayaran/webhook.php');
 return $router;

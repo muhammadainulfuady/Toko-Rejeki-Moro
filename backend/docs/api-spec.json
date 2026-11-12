@@ -27,6 +27,10 @@
     {
       "name": "PPL-09 Keranjang Belanja",
       "description": "Endpoint pengelolaan keranjang belanja Pembeli (Tabel keranjang — Issue PPL-09)"
+    },
+    {
+      "name": "PPL-13 Pembayaran",
+      "description": "Checkout COD/QRIS dan notifikasi pembayaran Midtrans Sandbox."
     }
   ],
   "paths": {
@@ -1286,6 +1290,251 @@
           }
         }
       }
+    },
+    "/pembayaran/checkout": {
+      "post": {
+        "tags": [
+          "PPL-13 Pembayaran"
+        ],
+        "summary": "Checkout pembayaran COD atau QRIS",
+        "description": "Memerlukan sesi PHP aktif dengan role Pembeli. ID dan total pesanan diverifikasi terhadap database. Untuk QRIS, endpoint membuat transaksi Midtrans Snap Sandbox dan mengembalikan `snap_token` untuk digunakan frontend.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentCheckoutRequest"
+              },
+              "example": {
+                "id_pesanan": 1,
+                "total_tagihan": 25000,
+                "metode_pembayaran": "QRIS"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checkout COD berhasil atau token QRIS berhasil dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentCheckoutData"
+                    }
+                  }
+                },
+                "examples": {
+                  "qris": {
+                    "summary": "Pembayaran QRIS",
+                    "value": {
+                      "status": "OK",
+                      "code": 200,
+                      "message": "Token pembayaran berhasil dibuat",
+                      "data": {
+                        "id_pesanan": 1,
+                        "order_id": "TRM-1-1794476000-a1b2c3d4",
+                        "snap_token": "sandbox-snap-token",
+                        "redirect_url": "https://app.sandbox.midtrans.com/snap/v2/vtweb/sandbox-snap-token"
+                      }
+                    }
+                  },
+                  "cod": {
+                    "summary": "Pembayaran COD",
+                    "value": {
+                      "status": "OK",
+                      "code": 200,
+                      "message": "Checkout COD berhasil. Pembayaran dilakukan saat pesanan diterima.",
+                      "data": {
+                        "id_pesanan": 1,
+                        "metode_pembayaran": "COD",
+                        "status_pembayaran": "Belum dibayar"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input tidak valid atau total/metode pembayaran tidak sesuai dengan pesanan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau sesi pengguna tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak (bukan Pembeli)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pesanan tidak ditemukan atau bukan milik pengguna",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Pesanan sudah dibayar atau dibatalkan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Layanan Midtrans gagal membuat transaksi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pembayaran/webhook": {
+      "post": {
+        "tags": [
+          "PPL-13 Pembayaran"
+        ],
+        "summary": "Notifikasi pembayaran Midtrans",
+        "description": "URL callback publik yang didaftarkan pada Midtrans Sandbox. Signature SHA-512 diverifikasi sebelum memproses status transaksi. `settlement`/`capture` mengubah status menjadi `Dibayar` dan `Sedang Diproses`; `expire`/`cancel` membatalkan pesanan QRIS yang belum dibayar.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentNotificationRequest"
+              },
+              "example": {
+                "order_id": "TRM-1-1794476000-a1b2c3d4",
+                "status_code": "200",
+                "gross_amount": "25000.00",
+                "signature_key": "sha512-signature-from-midtrans",
+                "transaction_status": "settlement"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notifikasi berhasil diterima",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Notifikasi pembayaran berhasil diterima"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentWebhookData"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "OK",
+                  "code": 200,
+                  "message": "Notifikasi pembayaran berhasil diterima",
+                  "data": {
+                    "id_pesanan": 1,
+                    "transaction_status": "settlement"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload tidak valid atau data transaksi tidak cocok dengan pesanan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Signature notifikasi tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pesanan notifikasi tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Konfigurasi Midtrans atau database bermasalah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1605,6 +1854,123 @@
           "subtotal": {
             "type": "integer",
             "example": 28000
+          }
+        }
+      },
+      "PaymentCheckoutRequest": {
+        "type": "object",
+        "required": [
+          "id_pesanan",
+          "total_tagihan",
+          "metode_pembayaran"
+        ],
+        "properties": {
+          "id_pesanan": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1
+          },
+          "total_tagihan": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 25000,
+            "description": "Total tagihan pesanan dalam Rupiah; harus cocok dengan data di database."
+          },
+          "metode_pembayaran": {
+            "type": "string",
+            "enum": [
+              "COD",
+              "QRIS"
+            ],
+            "example": "QRIS"
+          }
+        }
+      },
+      "PaymentCheckoutData": {
+        "type": "object",
+        "description": "Untuk QRIS berisi `order_id` dan `snap_token`; untuk COD berisi `metode_pembayaran` dan `status_pembayaran`.",
+        "properties": {
+          "id_pesanan": {
+            "type": "integer",
+            "example": 1
+          },
+          "order_id": {
+            "type": "string",
+            "example": "TRM-1-1794476000-a1b2c3d4"
+          },
+          "snap_token": {
+            "type": "string",
+            "example": "sandbox-snap-token"
+          },
+          "redirect_url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://app.sandbox.midtrans.com/snap/v2/vtweb/sandbox-snap-token"
+          },
+          "metode_pembayaran": {
+            "type": "string",
+            "enum": [
+              "COD"
+            ]
+          },
+          "status_pembayaran": {
+            "type": "string",
+            "enum": [
+              "Belum dibayar",
+              "Dibayar"
+            ],
+            "example": "Belum dibayar"
+          }
+        }
+      },
+      "PaymentNotificationRequest": {
+        "type": "object",
+        "required": [
+          "order_id",
+          "status_code",
+          "gross_amount",
+          "signature_key",
+          "transaction_status"
+        ],
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "example": "TRM-1-1794476000-a1b2c3d4"
+          },
+          "status_code": {
+            "type": "string",
+            "example": "200"
+          },
+          "gross_amount": {
+            "type": "string",
+            "example": "25000.00"
+          },
+          "signature_key": {
+            "type": "string",
+            "description": "SHA-512 dari order_id + status_code + gross_amount + Server Key."
+          },
+          "transaction_status": {
+            "type": "string",
+            "enum": [
+              "settlement",
+              "capture",
+              "expire",
+              "cancel"
+            ],
+            "example": "settlement"
+          }
+        }
+      },
+      "PaymentWebhookData": {
+        "type": "object",
+        "properties": {
+          "id_pesanan": {
+            "type": "integer",
+            "example": 1
+          },
+          "transaction_status": {
+            "type": "string",
+            "example": "settlement"
           }
         }
       }
