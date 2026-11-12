@@ -12,12 +12,14 @@ export async function getCart() {
       nama: item.nama_barang,
       harga: Number(item.harga),
       quantity: Number(item.jumlah),
+      beratGram: Number(item.berat_gram) || 100,
       stok: Number(item.stok),
       image: item.foto_barang ? `/uploads/barang/${item.foto_barang}` : null,
       tersedia: Boolean(item.tersedia),
       subtotal: Number(item.subtotal),
     })),
     totalSubtotal: Number(data.total_subtotal),
+    totalBeratGram: Number(data.total_berat_gram) || 0,
   }
 }
 
@@ -52,15 +54,43 @@ export function getCartCount(cart) {
   return (cart?.items ?? []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
 }
 
-// === FUNGSI BARU UNTUK CHECKOUT ===
-export function createOrderApi({ alamat_pengiriman, catatan_pesanan, metode_pembayaran }) {
-  // Gunakan api() bawaan proyekmu, BUKAN fetchWithAuth()
-  return api('/pesanan/create', { 
+
+// 1. Mencari kecamatan/kota tujuan (autocomplete minimal 3 huruf)
+export function searchDestinationApi(keyword) {
+  return api(`/ongkir/destinasi?search=${encodeURIComponent(keyword.trim())}`)
+}
+
+// 2. Menghitung daftar kurir & tarif ongkir berdasarkan ID tujuan dan berat (gram)
+export function calculateShippingApi({ id_tujuan, berat_gram }) {
+  return api('/ongkir/hitung', {
+    method: 'POST',
+    body: {
+      id_tujuan: Number(id_tujuan),
+      berat_gram: Number(berat_gram),
+    },
+  })
+}
+
+// 3. Mengirim data pesanan lengkap ke database MySQL
+export function createOrderApi({
+  alamat_pengiriman,
+  lokasi_tujuan_id,
+  lokasi_tujuan_nama,
+  kurir,
+  ongkos_kirim,
+  metode_pembayaran,
+  catatan_pesanan,
+}) {
+  return api('/pesanan/create', {
     method: 'POST',
     body: {
       alamat_pengiriman,
-      catatan_pesanan,
+      lokasi_tujuan_id: Number(lokasi_tujuan_id),
+      lokasi_tujuan_nama,
+      kurir,
+      ongkos_kirim: Number(ongkos_kirim),
       metode_pembayaran,
+      catatan_pesanan,
     },
   })
 }

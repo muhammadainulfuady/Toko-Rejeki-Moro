@@ -513,3 +513,80 @@ label.checkout-option {
     font-size: 0.88rem;
   }
 }
+/* =========================================
+   PPL-12: Autocomplete Destinasi & Ongkir
+   ========================================= */
+.checkout-destination {
+  margin-bottom: 0.85rem;
+}
+
+.checkout-destination__input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.95rem;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.checkout-destination__input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.checkout-destination__hint {
+  display: block;
+  margin-top: 0.35rem;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.checkout-destination__selected {
+  display: block;
+  margin-top: 0.35rem;
+  color: #15803d;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.checkout-destination__list {
+  list-style: none;
+  padding: 0;
+  margin: 0.35rem 0 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  background-color: #ffffff;
+}
+
+.checkout-destination__item {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.checkout-destination__item:last-child {
+  border-bottom: none;
+}
+
+.checkout-destination__button {
+  width: 100%;
+  text-align: left;
+  padding: 0.55rem 0.85rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: inherit;
+}
+
+.checkout-destination__button:hover {
+  background-color: #f8fafc;
+}
+
+.checkout-shipping-info {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.92rem;
+}

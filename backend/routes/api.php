@@ -49,8 +49,15 @@ $router->get('/app/v1/kategori/daftar', 'kategori/list.php');
 $router->post('/app/v1/pesanan/create', 'pesanan/checkOut.php');
 
 // ==========================================
+// PPL-12: Ongkos Kirim (API Pengiriman RajaOngkir Komerce)
+// ==========================================
+$router->get('/app/v1/ongkir/destinasi', 'ongkir/destinasi.php');
+$router->post('/app/v1/ongkir/hitung',    'ongkir/hitung.php');
+
+// ==========================================
 // PPL-13: Pembayaran COD & QRIS Midtrans Sandbox
 // ==========================================
 $router->post('/app/v1/pembayaran/checkout', 'pembayaran/checkout.php');
 $router->post('/app/v1/pembayaran/webhook',  'pembayaran/webhook.php');
+
 return $router;

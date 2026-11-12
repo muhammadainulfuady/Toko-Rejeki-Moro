@@ -37,11 +37,26 @@ if (!in_array($metodeInput, ['COD', 'QRIS'], true)) {
     sendResponse('error', 400, 'Metode pembayaran harus COD atau QRIS', null);
 }
 
-// Nilai statis sementara (sebelum integrasi RajaOngkir & Midtrans)
-$lokasiTujuanId = 0;
-$lokasiTujuanNama = 'Toko Rejeki Moro';
-$kurir = 'Kurir Toko';
-$ongkosKirim = 5000;
+// Integrasi Ongkos Kirim Dinamis (PPL-12)
+$lokasiTujuanId = filter_var($input['lokasi_tujuan_id'] ?? null, FILTER_VALIDATE_INT);
+$lokasiTujuanNama = trim((string) ($input['lokasi_tujuan_nama'] ?? ''));
+$kurir = trim((string) ($input['kurir'] ?? ''));
+$ongkosKirim = filter_var($input['ongkos_kirim'] ?? null, FILTER_VALIDATE_INT);
+
+// Fallback jika tidak dikirim (backward-compatible)
+if ($lokasiTujuanId === false || $lokasiTujuanId === null) {
+    $lokasiTujuanId = 0;
+}
+if ($lokasiTujuanNama === '') {
+    $lokasiTujuanNama = 'Toko Rejeki Moro';
+}
+if ($kurir === '') {
+    $kurir = 'Kurir Toko';
+}
+if ($ongkosKirim === false || $ongkosKirim === null || $ongkosKirim < 0) {
+    $ongkosKirim = 5000;
+}
+
 $statusPembayaran = 'Belum dibayar';
 $statusPesanan = 'Masuk Antrean';
 
@@ -158,6 +173,9 @@ try {
         'id'            => $idPesanan,
         'items'         => $responseItems,
         'address'       => $alamatPengiriman,
+        'destinationId' => $lokasiTujuanId,
+        'destination'   => $lokasiTujuanNama,
+        'courier'       => $kurir,
         'note'          => $catatanPesanan,
         'paymentMethod' => strtolower($metodeInput),
         'subtotal'      => $subtotal,

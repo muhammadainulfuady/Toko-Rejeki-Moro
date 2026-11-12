@@ -12,12 +12,13 @@ import {
   UserIcon,
 } from '../components/icons.jsx'
 import { getSession } from '../services/auth.js'
-import { clearCart, getCart, getCartCount, createOrderApi } from '../services/cart.js'
+import { clearCart, getCart, getCartCount, searchDestinationApi,
+  calculateShippingApi, createOrderApi } from '../services/cart.js'
 import { createMockOrderId, saveMockOrder } from '../services/mockCheckout.js'
 import '../styles/layout.css'
 import '../styles/checkout.css'
 
-const SHIPPING_FEE = 5000
+// const SHIPPING_FEE = 5000
 
 function formatRupiah(value) {
   return `Rp ${Number(value).toLocaleString('id-ID')}`
@@ -51,6 +52,18 @@ export default function Checkout() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
+  // state untuk pencarian kecamatan, eksepdisi
+  const [searchKeyword, setSearchKeyword] = useState('')
+  const [destinations, setDestinations] = useState([])
+  const [searchingDest, setSearchingDest] = useState(false)
+  const [destError, setDestError] = useState('')
+  const [selectedDestination, setSelectedDestination] = useState(null)
+
+  const [shippingOptions, setShippingOptions] = useState([])
+  const [selectedCourier, setSelectedCourier] = useState(null)
+  const [loadingCost, setLoadingCost] = useState(false)
+  const [costError, setCostError] = useState('')
+
   useEffect(() => {
     let active = true
     getCart()
@@ -75,29 +88,123 @@ export default function Checkout() {
   const hasAddressError = submitted && !address.trim()
   const hasPaymentError = submitted && !paymentMethod
 
+  const hasDestinationError = submitted && !selectedDestination
+  const hasCourierError = submitted && !selectedCourier
+
+  // Menghitung total berat seluruh barang di keranjang (gram)
+  const totalWeightGram =
+    cart.totalBeratGram > 0
+      ? cart.totalBeratGram
+      : items.reduce((sum, item) => sum + (item.beratGram || 100) * item.quantity, 0)
+
+  // Harga ongkir otomatis mengikuti kurir yang sedang dipilih
+  const shippingFee = selectedCourier ? Number(selectedCourier.cost) : 0
+
+  useEffect(() => {
+    const keyword = searchKeyword.trim()
+    if (selectedDestination && keyword === selectedDestination.label) return
+
+    if (keyword.length < 3) {
+      setDestinations([])
+      setDestError('')
+      return
+    }
+
+    let active = true
+    const timer = setTimeout(() => {
+      setSearchingDest(true)
+      setDestError('')
+      searchDestinationApi(keyword)
+        .then((list) => {
+          if (!active) return
+          const results = Array.isArray(list) ? list : []
+          setDestinations(results)
+          if (results.length === 0) {
+            setDestError('Lokasi tidak ditemukan. Coba kata kunci kecamatan/kota lain.')
+          }
+        })
+        .catch((err) => {
+          if (active) {
+            setDestinations([])
+            setDestError(err.message)
+          }
+        })
+        .finally(() => {
+          if (active) setSearchingDest(false)
+        })
+    }, 400)
+
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [searchKeyword, selectedDestination])
+
+  // [TAMBAHKAN FUNGSI INI UNTUK MENGHITUNG ONGKIR SAAT KECAMATAN DIKLIK]
+  async function handleSelectDestination(dest) {
+    setSelectedDestination(dest)
+    setSearchKeyword(dest.label)
+    setDestinations([])
+    setDestError('')
+
+    setLoadingCost(true)
+    setCostError('')
+    setShippingOptions([])
+    setSelectedCourier(null)
+
+    try {
+      const options = await calculateShippingApi({
+        id_tujuan: dest.id,
+        berat_gram: Math.max(totalWeightGram, 100),
+      })
+      const list = Array.isArray(options) ? options : []
+      setShippingOptions(list)
+      if (list.length > 0) {
+        setSelectedCourier(list[0]) // Otomatis pilih kurir pertama agar harga langsung muncul
+      } else {
+        setCostError('Tidak ada layanan pengiriman yang tersedia untuk lokasi ini.')
+      }
+    } catch (err) {
+      setCostError(err.message)
+    } finally {
+      setLoadingCost(false)
+    }
+  }
+
+
   async function handleSubmit(event) {
     event.preventDefault()
     setSubmitted(true)
     setSubmitError('')
-    if (!address.trim() || !paymentMethod || items.length === 0 || hasUnavailableItems || submitting) return
+
+    if (
+      !address.trim() ||
+      !selectedDestination ||
+      !selectedCourier ||
+      !paymentMethod ||
+      items.length === 0 ||
+      hasUnavailableItems ||
+      submitting
+    ) {
+      return
+    }
+
     setSubmitting(true)
 
     try {
-      const responseData = await createOrderApi({
+      const orderData = await createOrderApi({
         alamat_pengiriman: address.trim(),
-        catatan_pesanan: note.trim(),
+        lokasi_tujuan_id: selectedDestination.id,
+        lokasi_tujuan_nama: selectedDestination.label,
+        kurir: `${selectedCourier.code.toUpperCase()} - ${selectedCourier.service}`,
+        ongkos_kirim: shippingFee,
         metode_pembayaran: paymentMethod.toUpperCase(),
+        catatan_pesanan: note.trim(),
       })
 
-      // TAMBAHKAN INI: Untuk melihat apa yang dikembalikan backend
-      console.log("Respon Backend:", responseData);
-
-      // Kadang harus responseData.data tergantung setingan api.js kamu
-      saveMockOrder(responseData)
+      saveMockOrder(orderData)
       navigate('/pembayaran-berhasil')
     } catch (error) {
-      // TAMBAHKAN INI: Untuk melihat error aslinya
-      console.error("Gagal Pindah Halaman:", error);
       setSubmitError(error.message)
     } finally {
       setSubmitting(false)
@@ -193,6 +300,54 @@ export default function Checkout() {
                 required
                 className={hasAddressError ? 'checkout-section--invalid' : ''}
               >
+                  <div className="checkout-destination">
+                  <input
+                    type="text"
+                    className="checkout-destination__input"
+                    value={searchKeyword}
+                    onChange={(e) => {
+                      setSearchKeyword(e.target.value)
+                      if (selectedDestination) {
+                        setSelectedDestination(null)
+                        setShippingOptions([])
+                        setSelectedCourier(null)
+                      }
+                    }}
+                    placeholder="Ketik kecamatan / kota tujuan (min. 3 huruf, misal: Manyar, Sleman)..."
+                    aria-label="Kecamatan atau kota tujuan"
+                  />
+
+                  {searchingDest && (
+                    <small className="checkout-destination__hint">Mencari kecamatan/kota...</small>
+                  )}
+                  {destError && <p className="checkout-field-error">{destError}</p>}
+
+                  {destinations.length > 0 && (
+                    <ul className="checkout-destination__list">
+                      {destinations.map((dest) => (
+                        <li key={dest.id} className="checkout-destination__item">
+                          <button
+                            type="button"
+                            className="checkout-destination__button"
+                            onClick={() => handleSelectDestination(dest)}
+                          >
+                            {dest.label}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {selectedDestination && (
+                    <small className="checkout-destination__selected">
+                      ✓ Tujuan dipilih: {selectedDestination.label}
+                    </small>
+                  )}
+                  {hasDestinationError && (
+                    <p className="checkout-field-error">Pilih kecamatan/kota tujuan dari daftar pencarian.</p>
+                  )}
+                </div>
+
                 <textarea
                   maxLength={200}
                   value={address}
@@ -208,17 +363,54 @@ export default function Checkout() {
                 {hasAddressError && <p className="checkout-field-error">Alamat pengiriman wajib diisi.</p>}
               </CheckoutSection>
 
-              <CheckoutSection icon={TruckIcon} title="Pengiriman">
-                <div className="checkout-option checkout-option--selected">
-                  <span className="checkout-option__radio" aria-hidden="true" />
-                  <span className="checkout-option__icon"><TruckIcon /></span>
-                  <span className="checkout-option__label">
-                    <strong>Kurir Toko</strong>
-                    <small>Diantar hari ini</small>
-                  </span>
-                  <strong className="checkout-option__price">{formatRupiah(SHIPPING_FEE)}</strong>
-                </div>
-              </CheckoutSection>
+              <CheckoutSection
+                icon={TruckIcon}
+                title="Pengiriman"
+                description="Pilih layanan ekspedisi pengiriman."
+                required
+                className={hasCourierError ? 'checkout-section--invalid' : ''}
+              >
+                {/* [GANTI ISI SECTION PENGIRIMAN DENGAN INI] */}
+                {!selectedDestination ? (
+                  <p className="checkout-shipping-info">
+                    Pilih kecamatan/kota tujuan di atas terlebih dahulu untuk menampilkan pilihan kurir dan ongkir.
+                  </p>
+                ) : loadingCost ? (
+                  <p className="checkout-shipping-info">Menghitung tarif ongkos kirim...</p>
+                ) : costError ? (
+                  <p className="checkout-field-error">{costError}</p>
+                ) : (
+                  <div className="checkout-options">
+                    {shippingOptions.map((option, idx) => {
+                      const isSelected =
+                        selectedCourier?.code === option.code &&
+                        selectedCourier?.service === option.service
+                      return (
+                        <label
+                          key={`${option.code}-${option.service}-${idx}`}
+                          className={`checkout-option ${isSelected ? 'checkout-option--selected' : ''}`}
+                        >
+                          <input
+                            type="radio"
+                            name="courier"
+                            checked={Boolean(isSelected)}
+                            onChange={() => setSelectedCourier(option)}
+                          />
+                          <span className="checkout-option__icon"><TruckIcon /></span>
+                          <span className="checkout-option__label">
+                            <strong>{option.code.toUpperCase()} - {option.service}</strong>
+                            <small>
+                              {option.description || option.name} • Estimasi {option.etd || '-'}
+                            </small>
+                          </span>
+                          <strong className="checkout-option__price">{formatRupiah(option.cost)}</strong>
+                        </label>
+                      )
+                    })}
+                  </div>
+                )}
+                {hasCourierError && <p className="checkout-field-error">Pilih salah satu layanan pengiriman.</p>}
+              </CheckoutSection>    
 
               <CheckoutSection
                 icon={CreditCardIcon}
@@ -291,11 +483,13 @@ export default function Checkout() {
               </div>
               <div className="checkout-summary__row">
                 <span>Ongkos kirim</span>
-                <strong>{formatRupiah(SHIPPING_FEE)}</strong>
+                {/* [EDIT BARIS INI] */}
+                <strong>{selectedCourier ? formatRupiah(shippingFee) : 'Pilih tujuan'}</strong>
               </div>
               <div className="checkout-summary__total">
                 <span>Total tagihan</span>
-                <strong>{formatRupiah(subtotal + SHIPPING_FEE)}</strong>
+                {/* [EDIT BARIS INI] */}
+                <strong>{formatRupiah(subtotal + shippingFee)}</strong>
               </div>
               <button
                 className="checkout-button checkout-button--block"

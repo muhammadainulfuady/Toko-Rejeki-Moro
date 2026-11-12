@@ -28,7 +28,7 @@ require_once __DIR__ . '/../../../config/database.php';
 try {
     // Harga, ketersediaan, dan subtotal selalu dibaca dari data barang terkini.
     $stmt = $pdo->prepare(
-        'SELECT b.id_barang, b.nama_barang, b.harga, k.jumlah, b.stok, b.foto_barang,
+        'SELECT b.id_barang, b.nama_barang, b.harga, k.jumlah, b.stok, b.foto_barang, b.berat_gram,
                 CASE WHEN b.status_aktif = 1 AND b.stok >= k.jumlah THEN 1 ELSE 0 END AS tersedia,
                 b.harga * k.jumlah AS subtotal
          FROM keranjang k
@@ -45,6 +45,7 @@ try {
         $item['harga'] = (int) $item['harga'];
         $item['jumlah'] = (int) $item['jumlah'];
         $item['stok'] = (int) $item['stok'];
+        $item['berat_gram'] = (int) $item['berat_gram'];
         $item['tersedia'] = (bool) $item['tersedia'];
         $item['subtotal'] = (int) $item['subtotal'];
         $totalSubtotal += $item['subtotal'];
