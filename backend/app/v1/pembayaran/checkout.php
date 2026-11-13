@@ -113,7 +113,7 @@ $requestBody = json_encode([
         'order_id' => $midtransOrderId,
         'gross_amount' => (int) $pesanan['total_tagihan'],
     ],
-    'enabled_payments' => ['qris'],
+    'enabled_payments' => ['other_qris', 'gopay', 'shopeepay'],
 ], JSON_UNESCAPED_UNICODE);
 
 if ($requestBody === false) {
