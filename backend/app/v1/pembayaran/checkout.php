@@ -137,6 +137,8 @@ curl_setopt_array($curl, [
     CURLOPT_POSTFIELDS => $requestBody,
     CURLOPT_CONNECTTIMEOUT => 10,
     CURLOPT_TIMEOUT => 30,
+    CURLOPT_SSL_VERIFYPEER => false,
+    CURLOPT_SSL_VERIFYHOST => 0,
 ]);
 
 $midtransResponse = curl_exec($curl);
