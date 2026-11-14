@@ -13,7 +13,7 @@ import {
 } from '../components/icons.jsx'
 import { getSession } from '../services/auth.js'
 import { clearCart, getCart, getCartCount, searchDestinationApi,
-  calculateShippingApi, createOrderApi } from '../services/cart.js'
+  calculateShippingApi, createOrderApi, checkoutPaymentApi } from '../services/cart.js'
 import { createMockOrderId, saveMockOrder } from '../services/mockCheckout.js'
 import '../styles/layout.css'
 import '../styles/checkout.css'
@@ -37,6 +37,33 @@ function CheckoutSection({ icon: Icon, title, description, required, className =
       {children}
     </section>
   )
+}
+
+function loadMidtransSnap(clientKey) {
+  return new Promise((resolve) => {
+    if (window.snap) {
+      resolve(true)
+      return
+    }
+    const scriptId = 'midtrans-snap-script'
+    const existingScript = document.getElementById(scriptId)
+    if (existingScript) {
+      existingScript.onload = () => resolve(true)
+      existingScript.onerror = () => resolve(false)
+      if (window.snap) resolve(true)
+      return
+    }
+    const script = document.createElement('script')
+    script.id = scriptId
+    script.src = 'https://app.sandbox.midtrans.com/snap/snap.js'
+    if (clientKey) {
+      script.setAttribute('data-client-key', clientKey)
+    }
+    script.async = true
+    script.onload = () => resolve(true)
+    script.onerror = () => resolve(false)
+    document.body.appendChild(script)
+  })
 }
 
 export default function Checkout() {
@@ -63,6 +90,8 @@ export default function Checkout() {
   const [selectedCourier, setSelectedCourier] = useState(null)
   const [loadingCost, setLoadingCost] = useState(false)
   const [costError, setCostError] = useState('')
+
+  const [createdOrder, setCreatedOrder] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -172,7 +201,7 @@ export default function Checkout() {
   }
 
 
-  async function handleSubmit(event) {
+async function handleSubmit(event) {
     event.preventDefault()
     setSubmitted(true)
     setSubmitError('')
@@ -190,19 +219,101 @@ export default function Checkout() {
     }
 
     setSubmitting(true)
+    const selectedMethod = paymentMethod.toUpperCase() // 'COD' atau 'QRIS'
 
     try {
-      const orderData = await createOrderApi({
-        alamat_pengiriman: address.trim(),
-        lokasi_tujuan_id: selectedDestination.id,
-        lokasi_tujuan_nama: selectedDestination.label,
-        kurir: `${selectedCourier.code.toUpperCase()} - ${selectedCourier.service}`,
-        ongkos_kirim: shippingFee,
-        metode_pembayaran: paymentMethod.toUpperCase(),
-        catatan_pesanan: note.trim(),
+      // 1. Buat pesanan di database MySQL (/pesanan/create)
+   const orderData =
+     createdOrder ??
+     (await createOrderApi({
+       alamat_pengiriman: address.trim(),
+       lokasi_tujuan_id: selectedDestination.id,
+       lokasi_tujuan_nama: selectedDestination.label,
+       kurir: `${selectedCourier.code.toUpperCase()} - ${selectedCourier.service}`,
+       ongkos_kirim: shippingFee,
+       metode_pembayaran: selectedMethod,
+       catatan_pesanan: note.trim(),
+     }))
+
+   // Simpan di state agar jika langkah ke-2 (Midtrans) gagal dan user klik lagi, 
+   // tidak membuat pesanan baru tapi langsung lanjut mencoba bayar orderData yang sama
+    setCreatedOrder(orderData)
+      // 2. Proses pembayaran ke endpoint PPL-13 (/pembayaran/checkout)
+      const paymentData = await checkoutPaymentApi({
+        id_pesanan: orderData.id,
+        total_tagihan: orderData.total ?? (subtotal + shippingFee),
+        metode_pembayaran: selectedMethod,
       })
 
-      saveMockOrder(orderData)
+      // Simpan data pesanan untuk ditampilkan di halaman Pembayaran Berhasil
+      saveMockOrder({
+        ...orderData,
+        midtransOrderId: paymentData?.order_id,
+      })
+
+      // 3. Jika pilih QRIS, arahkan ke Midtrans Sandbox
+      if (selectedMethod === 'QRIS') {
+        // Simpan data order awal dengan status Belum dibayar
+        saveMockOrder({
+          ...orderData,
+          statusPayment: 'Belum dibayar',
+          statusOrder: 'Masuk Antrean',
+          midtransOrderId: paymentData?.order_id,
+          redirectUrl: paymentData?.redirect_url,
+          snapToken: paymentData?.snap_token,
+        })
+
+        // Muat script Snap Midtrans secara dinamis jika ada client_key
+        if (paymentData?.client_key) {
+          await loadMidtransSnap(paymentData.client_key)
+        }
+
+        // Jika snap.js berhasil dimuat, buka pop-up Snap langsung di layar:
+        if (window.snap && paymentData?.snap_token) {
+          window.snap.pay(paymentData.snap_token, {
+            onSuccess: (result) => {
+              saveMockOrder({
+                ...orderData,
+                statusPayment: 'Dibayar',
+                statusOrder: 'Sedang Diproses',
+                midtransOrderId: paymentData?.order_id,
+              })
+              navigate('/pembayaran-berhasil')
+            },
+            onPending: (result) => {
+              saveMockOrder({
+                ...orderData,
+                statusPayment: 'Belum dibayar',
+                statusOrder: 'Masuk Antrean',
+                midtransOrderId: paymentData?.order_id,
+                redirectUrl: paymentData?.redirect_url,
+                snapToken: paymentData?.snap_token,
+              })
+              navigate('/pembayaran-berhasil')
+            },
+            onError: () => setSubmitError('Pembayaran QRIS gagal diproses.'),
+            onClose: () => {
+              setSubmitting(false)
+              setSubmitError('Pembayaran QRIS belum diselesaikan. Silakan klik buat pesanan kembali untuk melanjutkan.')
+            },
+          })
+          return
+        }
+
+        // Jika lewat redirect_url:
+        if (paymentData?.redirect_url) {
+          window.open(paymentData.redirect_url, '_blank', 'noopener,noreferrer')
+          navigate('/pembayaran-berhasil')
+          return
+        }
+      }
+
+      // 4. Jika pilih COD, simpan dan langsung ke halaman pesanan
+      saveMockOrder({
+        ...orderData,
+        statusPayment: 'Belum dibayar',
+        statusOrder: 'Masuk Antrean',
+      })
       navigate('/pembayaran-berhasil')
     } catch (error) {
       setSubmitError(error.message)
@@ -445,7 +556,7 @@ export default function Checkout() {
                     <span className="checkout-option__icon"><QrIcon /></span>
                     <span className="checkout-option__label">
                       <strong>QRIS</strong>
-                      <small>Mode simulasi: pembayaran akan langsung berhasil.</small>
+                      <small>Bayar instan menggunakan QRIS via Midtrans Sandbox.</small>
                     </span>
                   </label>
                 </div>

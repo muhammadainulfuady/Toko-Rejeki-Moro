@@ -54,4 +54,11 @@ $router->post('/app/v1/pesanan/create', 'pesanan/checkOut.php');
 $router->get('/app/v1/ongkir/destinasi', 'ongkir/destinasi.php');
 $router->post('/app/v1/ongkir/hitung',    'ongkir/hitung.php');
 
+// ==========================================
+// PPL-13: Pembayaran COD & QRIS Midtrans Sandbox
+// ==========================================
+$router->post('/app/v1/pembayaran/checkout', 'pembayaran/checkout.php');
+$router->get('/app/v1/pembayaran/status',   'pembayaran/status.php');
+$router->post('/app/v1/pembayaran/webhook',  'pembayaran/webhook.php');
+
 return $router;

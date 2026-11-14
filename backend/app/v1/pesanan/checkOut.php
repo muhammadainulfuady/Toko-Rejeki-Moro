@@ -57,7 +57,7 @@ if ($ongkosKirim === false || $ongkosKirim === null || $ongkosKirim < 0) {
     $ongkosKirim = 5000;
 }
 
-$statusPembayaran = 'Dibayar'; // Sesuai skenario statis: langsung dianggap Dibayar
+$statusPembayaran = 'Belum dibayar';
 $statusPesanan = 'Masuk Antrean';
 
 

@@ -94,3 +94,23 @@ export function createOrderApi({
     },
   })
 }
+
+
+
+// === PPL-13: ENDPOINT PEMBAYARAN (COD & MIDTRANS QRIS) ===
+export function checkoutPaymentApi({ id_pesanan, total_tagihan, metode_pembayaran }) {
+  return api('/pembayaran/checkout', {
+    method: 'POST',
+    body: {
+      id_pesanan: Number(id_pesanan),
+      total_tagihan: Number(total_tagihan),
+      metode_pembayaran, // 'COD' atau 'QRIS'
+    },
+  })
+}
+
+export function getPaymentStatusApi(idPesanan, orderId = '') {
+  const query = new URLSearchParams({ id_pesanan: String(idPesanan) })
+  if (orderId) query.append('order_id', String(orderId))
+  return api(`/pembayaran/status?${query.toString()}`)
+}
