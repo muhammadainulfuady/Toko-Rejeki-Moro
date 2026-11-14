@@ -26,7 +26,7 @@ export default function PaymentSuccess() {
     setCheckMessage('')
 
     try {
-      const res = await getPaymentStatusApi(order.id, order.midtransOrderId)
+      const res = await getPaymentStatusApi(order.id)
       if (res && res.status_pembayaran) {
         const updated = {
           ...order,
@@ -38,9 +38,9 @@ export default function PaymentSuccess() {
 
         if (!silent) {
           if (res.status_pembayaran === 'Dibayar') {
-            setCheckMessage('Pembayaran terkonfirmasi berhasil! Pesanan sedang diproses.')
+            setCheckMessage('Pembayaran berhasil diverifikasi! Pesanan sedang diproses.')
           } else {
-            setCheckMessage('Status saat ini masih belum dibayar. Silakan lakukan pembayaran QRIS terlebih dahulu.')
+            setCheckMessage('Pembayaran belum diterima oleh sistem toko. Silakan selesaikan pembayaran QRIS terlebih dahulu.')
           }
         }
       }
