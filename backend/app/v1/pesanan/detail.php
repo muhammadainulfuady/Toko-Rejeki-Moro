@@ -16,7 +16,9 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-requireRole('Penjual');
+if (!isset($_SESSION['user'])) {
+    sendResponse('error', 401, 'Anda belum login. Akses ditolak.', null);
+}
 
 $idPesanan = filter_var($_GET['id_pesanan'] ?? null, FILTER_VALIDATE_INT);
 if ($idPesanan === false || $idPesanan === null || $idPesanan < 1) {
@@ -35,6 +37,13 @@ try {
 
     if (!$pesanan) {
         sendResponse('error', 404, 'Pesanan tidak ditemukan', null);
+    }
+
+    if (
+        ($_SESSION['user']['peran'] ?? null) === 'Pembeli'
+        && (int) $pesanan['id_pengguna'] !== (int) ($_SESSION['user']['id_pengguna'] ?? 0)
+    ) {
+        sendResponse('error', 403, 'Akses ditolak', null);
     }
 
     $stmtItem = $pdo->prepare(

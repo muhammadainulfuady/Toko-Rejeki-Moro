@@ -55,6 +55,12 @@ $router->get('/app/v1/pesanan/list',   'pesanan/list.php');
 $router->get('/app/v1/pesanan/detail', 'pesanan/detail.php');
 
 // ==========================================
+// PPL-16: Status Pesanan Pembeli & Update oleh Penjual
+// ==========================================
+$router->post('/app/v1/pesanan/update_status', 'pesanan/update_status.php');
+$router->get('/app/v1/pesanan/riwayat', 'pesanan/riwayat.php');
+
+// ==========================================
 // PPL-12: Ongkos Kirim (API Pengiriman RajaOngkir Komerce)
 // ==========================================
 $router->get('/app/v1/ongkir/destinasi', 'ongkir/destinasi.php');
