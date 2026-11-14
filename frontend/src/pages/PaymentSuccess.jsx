@@ -104,15 +104,25 @@ export default function PaymentSuccess() {
             </dl>
 
             <div className="payment-success__actions">
-              {!isPaid && !isCOD && order.redirectUrl && (
-                <a
+              {!isPaid && !isCOD && (order.snapToken || order.redirectUrl) && (
+                <button
                   className="checkout-button checkout-button--block"
-                  href={order.redirectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  type="button"
+                  onClick={() => {
+                    if (window.snap && order.snapToken) {
+                      window.snap.pay(order.snapToken, {
+                        onSuccess: () => checkPaymentStatus(false),
+                        onPending: () => checkPaymentStatus(false),
+                        onError: () => checkPaymentStatus(false),
+                        onClose: () => checkPaymentStatus(false),
+                      })
+                    } else if (order.redirectUrl) {
+                      window.open(order.redirectUrl, '_blank', 'noopener,noreferrer')
+                    }
+                  }}
                 >
-                  Buka Halaman Pembayaran QRIS
-                </a>
+                  Buka Pembayaran QRIS
+                </button>
               )}
 
               {!isPaid && !isCOD && (

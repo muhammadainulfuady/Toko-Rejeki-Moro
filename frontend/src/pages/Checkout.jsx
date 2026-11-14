@@ -39,6 +39,33 @@ function CheckoutSection({ icon: Icon, title, description, required, className =
   )
 }
 
+function loadMidtransSnap(clientKey) {
+  return new Promise((resolve) => {
+    if (window.snap) {
+      resolve(true)
+      return
+    }
+    const scriptId = 'midtrans-snap-script'
+    const existingScript = document.getElementById(scriptId)
+    if (existingScript) {
+      existingScript.onload = () => resolve(true)
+      existingScript.onerror = () => resolve(false)
+      if (window.snap) resolve(true)
+      return
+    }
+    const script = document.createElement('script')
+    script.id = scriptId
+    script.src = 'https://app.sandbox.midtrans.com/snap/snap.js'
+    if (clientKey) {
+      script.setAttribute('data-client-key', clientKey)
+    }
+    script.async = true
+    script.onload = () => resolve(true)
+    script.onerror = () => resolve(false)
+    document.body.appendChild(script)
+  })
+}
+
 export default function Checkout() {
   const navigate = useNavigate()
   const session = getSession()
@@ -236,7 +263,12 @@ async function handleSubmit(event) {
           snapToken: paymentData?.snap_token,
         })
 
-        // Jika snap.js terpasang (pakai Client Key), buka pop-up Snap:
+        // Muat script Snap Midtrans secara dinamis jika ada client_key
+        if (paymentData?.client_key) {
+          await loadMidtransSnap(paymentData.client_key)
+        }
+
+        // Jika snap.js berhasil dimuat, buka pop-up Snap langsung di layar:
         if (window.snap && paymentData?.snap_token) {
           window.snap.pay(paymentData.snap_token, {
             onSuccess: (result) => {

@@ -2506,6 +2506,11 @@
             "format": "uri",
             "example": "https://app.sandbox.midtrans.com/snap/v2/vtweb/sandbox-snap-token"
           },
+          "client_key": {
+            "type": "string",
+            "nullable": true,
+            "example": "SB-Mid-client-xxxxxxxxxxxx"
+          },
           "metode_pembayaran": {
             "type": "string",
             "enum": [

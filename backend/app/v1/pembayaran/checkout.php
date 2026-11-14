@@ -167,4 +167,5 @@ sendResponse('OK', 200, 'Token pembayaran berhasil dibuat', [
     'order_id' => $midtransOrderId,
     'snap_token' => $midtransData['token'],
     'redirect_url' => $midtransData['redirect_url'] ?? null,
+    'client_key' => getenv('MIDTRANS_CLIENT_KEY') ?: null,
 ]);
