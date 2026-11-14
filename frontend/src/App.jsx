@@ -9,6 +9,7 @@ import KelolaStok from './pages/KelolaStok.jsx'
 import Cart from './pages/Cart.jsx'
 import Checkout from './pages/Checkout.jsx'
 import PaymentSuccess from './pages/PaymentSuccess.jsx'
+import KelolaPesanan from './pages/KelolaPesanan.jsx'
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
 import GuestRoute from './routes/GuestRoute.jsx'
 import { checkSession, getSession } from './services/auth.js'
@@ -87,6 +88,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/kelola-stok"
         element={
@@ -103,6 +105,16 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/kelola-pesanan"
+        element={
+          <ProtectedRoute roles={['penjual']}>
+            <KelolaPesanan />
+          </ProtectedRoute>
+        }
+      />
+
       <Route
         path="/tambah-barang"
         element={

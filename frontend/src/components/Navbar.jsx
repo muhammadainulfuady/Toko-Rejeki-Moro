@@ -46,10 +46,12 @@ export default function Navbar({
         <nav className="navbar__links" aria-label="Menu utama">
           <NavLink to="/" end className={linkClass}>
             Beranda
-          </NavLink>
+          </NavLink>  
+
           <a className="navbar__link" href="/#daftar-barang">
             Daftar Barang
           </a>
+
           {isSeller && (
             <>
               <NavLink to="/kelola-stok" className={linkClass}>
@@ -57,6 +59,9 @@ export default function Navbar({
               </NavLink>
               <NavLink to="/tambah-barang" className={linkClass}>
                 Tambah Barang
+              </NavLink>
+              <NavLink to="/kelola-pesanan" className={linkClass}>
+                Pesanan
               </NavLink>
             </>
           )}
