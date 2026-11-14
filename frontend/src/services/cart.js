@@ -108,3 +108,9 @@ export function checkoutPaymentApi({ id_pesanan, total_tagihan, metode_pembayara
     },
   })
 }
+
+export function getPaymentStatusApi(idPesanan, orderId = '') {
+  const query = new URLSearchParams({ id_pesanan: String(idPesanan) })
+  if (orderId) query.append('order_id', String(orderId))
+  return api(`/pembayaran/status?${query.toString()}`)
+}

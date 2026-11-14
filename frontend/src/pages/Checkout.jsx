@@ -226,18 +226,49 @@ async function handleSubmit(event) {
 
       // 3. Jika pilih QRIS, arahkan ke Midtrans Sandbox
       if (selectedMethod === 'QRIS') {
+        // Simpan data order awal dengan status Belum dibayar
+        saveMockOrder({
+          ...orderData,
+          statusPayment: 'Belum dibayar',
+          statusOrder: 'Masuk Antrean',
+          midtransOrderId: paymentData?.order_id,
+          redirectUrl: paymentData?.redirect_url,
+          snapToken: paymentData?.snap_token,
+        })
+
         // Jika snap.js terpasang (pakai Client Key), buka pop-up Snap:
         if (window.snap && paymentData?.snap_token) {
           window.snap.pay(paymentData.snap_token, {
-            onSuccess: () => navigate('/pembayaran-berhasil'),
-            onPending: () => navigate('/pembayaran-berhasil'),
+            onSuccess: (result) => {
+              saveMockOrder({
+                ...orderData,
+                statusPayment: 'Dibayar',
+                statusOrder: 'Sedang Diproses',
+                midtransOrderId: paymentData?.order_id,
+              })
+              navigate('/pembayaran-berhasil')
+            },
+            onPending: (result) => {
+              saveMockOrder({
+                ...orderData,
+                statusPayment: 'Belum dibayar',
+                statusOrder: 'Masuk Antrean',
+                midtransOrderId: paymentData?.order_id,
+                redirectUrl: paymentData?.redirect_url,
+                snapToken: paymentData?.snap_token,
+              })
+              navigate('/pembayaran-berhasil')
+            },
             onError: () => setSubmitError('Pembayaran QRIS gagal diproses.'),
-            onClose: () => setSubmitting(false),
+            onClose: () => {
+              setSubmitting(false)
+              setSubmitError('Pembayaran QRIS belum diselesaikan. Silakan klik buat pesanan kembali untuk melanjutkan.')
+            },
           })
           return
         }
 
-        // Jika TIDAK pakai Client Key, langsung buka link redirect_url dari backend:
+        // Jika lewat redirect_url:
         if (paymentData?.redirect_url) {
           window.open(paymentData.redirect_url, '_blank', 'noopener,noreferrer')
           navigate('/pembayaran-berhasil')
@@ -245,7 +276,12 @@ async function handleSubmit(event) {
         }
       }
 
-      // 4. Jika pilih COD, langsung ke halaman sukses
+      // 4. Jika pilih COD, simpan dan langsung ke halaman pesanan
+      saveMockOrder({
+        ...orderData,
+        statusPayment: 'Belum dibayar',
+        statusOrder: 'Masuk Antrean',
+      })
       navigate('/pembayaran-berhasil')
     } catch (error) {
       setSubmitError(error.message)

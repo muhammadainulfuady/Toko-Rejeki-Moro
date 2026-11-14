@@ -450,6 +450,30 @@ label.checkout-option {
   color: #13824f;
 }
 
+.payment-status--unpaid {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.payment-success__icon--pending {
+  background: #fef3c7 !important;
+  color: #d97706 !important;
+}
+
+.payment-success__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.payment-status-message {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: #b45309;
+  text-align: center;
+}
+
 .payment-status--queue {
   background: #fff3d8;
   color: #946200;

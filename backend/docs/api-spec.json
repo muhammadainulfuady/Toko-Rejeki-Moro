@@ -1797,6 +1797,108 @@
           }
         }
       }
+    },
+    "/pembayaran/status": {
+      "get": {
+        "tags": [
+          "PPL-13 Metode Pembayaran"
+        ],
+        "summary": "Cek status pembayaran pesanan (Sinkronisasi Midtrans)",
+        "description": "Mengambil status pembayaran pesanan terkini milik Pembeli. Jika pesanan bertipe QRIS dan masih belum dibayar, backend akan memeriksa status langsung ke API Midtrans Sandbox dan otomatis mengupdate database jika transaksi telah dibayar (settlement).",
+        "parameters": [
+          {
+            "name": "id_pesanan",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 18
+            },
+            "description": "ID pesanan yang ingin diperiksa status pembayarannya"
+          },
+          {
+            "name": "order_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "TRM-18-1731553520-a1b2c3d4"
+            },
+            "description": "ID transaksi Midtrans (opsional, untuk sinkronisasi langsung)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status pembayaran berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Status pembayaran berhasil diambil"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id_pesanan": {
+                          "type": "integer",
+                          "example": 18
+                        },
+                        "metode_pembayaran": {
+                          "type": "string",
+                          "example": "QRIS"
+                        },
+                        "status_pembayaran": {
+                          "type": "string",
+                          "example": "Dibayar"
+                        },
+                        "status_pesanan": {
+                          "type": "string",
+                          "example": "Sedang Diproses"
+                        },
+                        "total_tagihan": {
+                          "type": "integer",
+                          "example": 1066000
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login sebagai Pembeli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pesanan tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
