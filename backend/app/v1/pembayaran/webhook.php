@@ -35,6 +35,15 @@ $orderId = (string) $notification['order_id'];
 $statusCode = (string) $notification['status_code'];
 $grossAmount = (string) $notification['gross_amount'];
 $signatureKey = (string) $notification['signature_key'];
+
+// Khusus uji coba "Test notification URL" dari Dashboard Midtrans
+if (str_starts_with($orderId, 'payment_notif_test')) {
+    sendResponse('OK', 200, 'Test notification Midtrans berhasil diterima', [
+        'order_id' => $orderId,
+        'status' => 'test_success'
+    ]);
+}
+
 $expectedSignature = hash('sha512', $orderId . $statusCode . $grossAmount . $serverKey);
 
 if (!hash_equals($expectedSignature, $signatureKey)) {

@@ -26,7 +26,7 @@ export default function PaymentSuccess() {
     setCheckMessage('')
 
     try {
-      const res = await getPaymentStatusApi(order.id)
+      const res = await getPaymentStatusApi(order.id, order.midtransOrderId)
       if (res && res.status_pembayaran) {
         const updated = {
           ...order,

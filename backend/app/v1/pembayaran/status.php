@@ -45,6 +45,54 @@ try {
         sendResponse('error', 404, 'Pesanan tidak ditemukan', null);
     }
 
+    // Jika metode QRIS dan belum dibayar, sinkronisasi langsung ke Midtrans API
+    if ($pesanan['metode_pembayaran'] === 'QRIS' && $pesanan['status_pembayaran'] === 'Belum dibayar') {
+        $orderId = trim((string) ($_GET['order_id'] ?? ''));
+        $serverKey = getenv('MIDTRANS_SERVER_KEY');
+        
+        if ($orderId !== '' && $serverKey && trim($serverKey) !== '') {
+            $statusUrl = 'https://api.sandbox.midtrans.com/v2/' . urlencode($orderId) . '/status';
+            $ch = curl_init($statusUrl);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_HTTPHEADER => [
+                    'Accept: application/json',
+                    'Authorization: Basic ' . base64_encode(trim($serverKey) . ':')
+                ],
+                CURLOPT_TIMEOUT => 10,
+                CURLOPT_SSL_VERIFYPEER => false,
+                CURLOPT_SSL_VERIFYHOST => 0
+            ]);
+            $rawStatus = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($httpCode === 200 && $rawStatus) {
+                $midtransData = json_decode($rawStatus, true);
+                $transStatus = (string) ($midtransData['transaction_status'] ?? '');
+                
+                if (in_array($transStatus, ['settlement', 'capture'], true)) {
+                    $updateStmt = $pdo->prepare(
+                        "UPDATE pesanan 
+                         SET status_pembayaran = 'Dibayar', status_pesanan = 'Sedang Diproses' 
+                         WHERE id_pesanan = :id_pesanan AND metode_pembayaran = 'QRIS'"
+                    );
+                    $updateStmt->execute([':id_pesanan' => $idPesanan]);
+                    $pesanan['status_pembayaran'] = 'Dibayar';
+                    $pesanan['status_pesanan'] = 'Sedang Diproses';
+                } elseif (in_array($transStatus, ['expire', 'cancel'], true)) {
+                    $updateStmt = $pdo->prepare(
+                        "UPDATE pesanan 
+                         SET status_pesanan = 'Dibatalkan' 
+                         WHERE id_pesanan = :id_pesanan AND metode_pembayaran = 'QRIS'"
+                    );
+                    $updateStmt->execute([':id_pesanan' => $idPesanan]);
+                    $pesanan['status_pesanan'] = 'Dibatalkan';
+                }
+            }
+        }
+    }
+
     sendResponse('OK', 200, 'Status pembayaran berhasil diambil', [
         'id_pesanan'        => (int) $pesanan['id_pesanan'],
         'metode_pembayaran' => $pesanan['metode_pembayaran'],
