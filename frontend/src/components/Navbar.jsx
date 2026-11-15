@@ -52,6 +52,13 @@ export default function Navbar({
             Daftar Barang
           </a>
 
+          {!isSeller && (
+            <NavLink to="/pesanan-saya" className={linkClass}>
+              Pesanan Saya
+            </NavLink>
+          )}
+          
+
           {isSeller && (
             <>
               <NavLink to="/kelola-stok" className={linkClass}>

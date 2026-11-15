@@ -1,0 +1,135 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar.jsx";
+import Footer from "../components/Footer.jsx";
+import "../styles/layout.css";
+import "../styles/PesananSaya.css";
+
+export default function PesananSaya() {
+  const navigate = useNavigate();
+  const [dataPesanan, setDataPesanan] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Konfigurasi warna untuk lencana (badge) status pesanan
+  const statusColors = {
+    "Masuk Antrean": { bg: "#fff6dd", border: "#f2dca0", dot: "#8a5a00", text: "#8a5a00" },
+    "Sedang Diproses": { bg: "#e8f0fe", border: "#bcd2f7", dot: "#1a56c4", text: "#1a56c4" },
+    "Sudah Selesai": { bg: "#e6f6ee", border: "#bfe8d2", dot: "#137a4a", text: "#137a4a" },
+    "Dibatalkan": { bg: "#fde8e8", border: "#f5bcbc", dot: "#a81f1f", text: "#a81f1f" },
+  };
+
+  const formatRupiah = (angka) => {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      minimumFractionDigits: 0,
+    }).format(angka || 0);
+  };
+
+  useEffect(() => {
+    const fetchRiwayatPesanan = async () => {
+      try {
+        // Asumsi endpoint untuk pembeli adalah riwayat.php
+        const response = await fetch("/app/v1/pesanan/riwayat", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include", // Pastikan cookie sesi pembeli ikut terkirim
+        });
+
+        const result = await response.json();
+        
+        if (result.status === "OK" || result.status === "success" || result.data) {
+          setDataPesanan(result.data || []);
+        } else {
+          setDataPesanan([]);
+        }
+      } catch (error) {
+        console.error("Gagal mengambil riwayat pesanan:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchRiwayatPesanan();
+  }, []);
+
+  return (
+    <>
+      <Navbar />
+
+      <div className="pesanan-saya-margin">
+        <div className="pesanan-saya-container">
+          
+          <div className="pesanan-saya-header">
+            <h1 className="pesanan-saya-title">Pesanan Saya</h1>
+            <p className="pesanan-saya-subtitle">Pantau pesananmu sampai tahap mana.</p>
+          </div>
+
+          {isLoading ? (
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#6b4a3a", width: "100%" }}>
+              Memuat daftar pesanan...
+            </div>
+          ) : dataPesanan.length === 0 ? (
+            <div style={{ textAlign: "center", padding: "60px 0", backgroundColor: "#fff", borderRadius: "16px", border: "1px solid #f0dccf", width: "100%" }}>
+              <h3 style={{ color: "#3b1a0f", marginBottom: "8px" }}>Belum ada pesanan</h3>
+              <p style={{ color: "#6b6b6b" }}>Yuk, mulai belanja dan penuhi kebutuhan warungmu!</p>
+            </div>
+          ) : (
+            <div className="pesanan-list-container">
+              {dataPesanan.map((item, index) => {
+                const statusStyle = statusColors[item.status_pesanan] || statusColors["Masuk Antrean"];
+                const qty = item.total_barang || item.jumlah_barang || 1;
+
+                return (
+                  <div className="pesanan-card" key={item.id_pesanan || index}>
+                    
+                    {/* Ikon Kiri */}
+                    <div className="pesanan-icon-bg">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 10V6C16 3.79086 14.2091 2 12 2C9.79086 2 8 3.79086 8 6V10M5 8H19L20 22H4L5 8Z" stroke="#C62828" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+
+                    {/* Info Tengah */}
+                    <div className="pesanan-info">
+                      <div className="pesanan-id">Pesanan #{item.id_pesanan || index + 1}</div>
+                      <div className="pesanan-date">
+                        {item.waktu_pesan || "Tanggal tidak tersedia"} · {qty} barang
+                      </div>
+                    </div>
+
+                    {/* Harga */}
+                    <div className="pesanan-price">
+                      {formatRupiah(item.total_tagihan || 0)}
+                    </div>
+
+                    {/* Badge Status */}
+                    <div className="custom-status-pill" style={{ backgroundColor: statusStyle.bg, borderColor: statusStyle.border, padding: "6px 14px", borderRadius: "99px", display: "flex", alignItems: "center", gap: "6px" }}>
+                      <div className="custom-status-dot" style={{ backgroundColor: statusStyle.dot, width: "8px", height: "8px", borderRadius: "50%" }} />
+                      <div className="custom-status-text" style={{ color: statusStyle.text, fontSize: "13px", fontWeight: "600" }}>
+                        {item.status_pesanan || "Masuk Antrean"}
+                      </div>
+                    </div>
+
+                    {/* Tombol Aksi */}
+                    {/* Kamu bisa mengarahkan ini ke halaman detail pembeli nantinya */}
+                    <button 
+                      className="btn-lihat-detail"
+                      onClick={() => navigate(`/pesanan-saya/${item.id_pesanan}`)}
+                    >
+                      Lihat Detail
+                    </button>
+                    
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+        </div>
+      </div>
+
+      <Footer />
+    </>
+  );
+}

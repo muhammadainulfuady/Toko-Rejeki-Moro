@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import "../styles/layout.css";
@@ -7,6 +8,7 @@ import "../styles/KelolaPesanan.css";
 export default function KelolaPesanan() {
   const [dataPesanan, setDataPesanan] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
 
   // State untuk Pencarian, Filter Status, dan Pagination
   const [searchTerm, setSearchTerm] = useState("");
@@ -193,7 +195,10 @@ export default function KelolaPesanan() {
                       </span>
                     </div>
                     <div>
-                      <button style={{ border: '1px solid #c22e2e', color: '#c22e2e', padding: '6px 16px', borderRadius: '8px', background: 'white', cursor: 'pointer' }}>
+                      <button 
+                        type="button"
+                        onClick={() => navigate(`/kelola-pesanan/${item.id_pesanan}`)}
+                        style={{ border: '1px solid #c22e2e', color: '#c22e2e', padding: '6px 16px', borderRadius: '8px', background: 'white', cursor: 'pointer' }}>
                         Lihat Detail
                       </button>
                     </div>
