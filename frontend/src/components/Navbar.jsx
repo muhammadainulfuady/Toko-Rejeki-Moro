@@ -17,6 +17,7 @@ export default function Navbar({
   const isSellerPage =
     location.pathname.startsWith("/tambah-barang") ||
     location.pathname.startsWith("/kelola-stok") ||
+    location.pathname.startsWith("/kelola-pesanan") ||
     location.pathname.startsWith("/admin");
   const isSeller = session?.role === "penjual" || isSellerPage;
 
@@ -54,6 +55,9 @@ export default function Navbar({
 
           {isSeller && (
             <>
+              <NavLink to="/admin" className={linkClass}>
+                Kelola Barang
+              </NavLink>
               <NavLink to="/kelola-stok" className={linkClass}>
                 Kelola Stok
               </NavLink>

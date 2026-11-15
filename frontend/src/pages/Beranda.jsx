@@ -7,7 +7,7 @@ import ProductCard from '../components/ProductCard.jsx'
 import { CATEGORIES, getCategories, getProducts } from '../services/products.js'
 import { addCartItem, getCart, getCartCount } from '../services/cart.js'
 import { Link, useNavigate } from 'react-router-dom'  
-import { logout } from '../services/auth.js'  
+import { getSession, logout } from '../services/auth.js'  
 import '../styles/layout.css'
 import '../styles/beranda.css'
 
@@ -38,6 +38,9 @@ const modalStyles = {
 
 export default function Beranda() {
   const navigate = useNavigate() // BARU
+  const session = getSession()
+  const isSeller = session?.role === 'penjual'
+
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false) // BARU
   const [loggingOut, setLoggingOut] = useState(false) // BARU
 
@@ -64,18 +67,20 @@ export default function Beranda() {
         if (active) setLoading(false)
       })
 
-    getCart()
-      .then((cartData) => {
-        if (active) setCart(cartData)
-      })
-      .catch((error) => {
-        if (active) setCartError(error.message)
-      })
+    if (!isSeller) {
+      getCart()
+        .then((cartData) => {
+          if (active) setCart(cartData)
+        })
+        .catch((error) => {
+          if (active) setCartError(error.message)
+        })
+    }
 
     return () => {
       active = false
     }
-  }, [])
+  }, [isSeller])
 
   const keyword = search.trim().toLowerCase()
   const visible = products.filter(
@@ -130,13 +135,13 @@ export default function Beranda() {
           <p className="catalog__sub">
             {category === 'Semua' ? 'Barang yang tersedia di warung' : `Kategori: ${category}`}
           </p>
-          {cartCount > 0 && (
+          {!isSeller && cartCount > 0 && (
             <Link className="catalog__cart-link" to="/keranjang">
               Lihat keranjang ({cartCount})
             </Link>
           )}
-          {cartError && <p className="catalog__empty" role="alert">Keranjang tidak dapat dimuat: {cartError}</p>}
-          {cartActionError && <p className="catalog__empty" role="alert">{cartActionError}</p>}
+          {!isSeller && cartError && <p className="catalog__empty" role="alert">Keranjang tidak dapat dimuat: {cartError}</p>}
+          {!isSeller && cartActionError && <p className="catalog__empty" role="alert">{cartActionError}</p>}
 
           {loading ? (
             <p className="catalog__empty">Memuat barang dari database...</p>
@@ -148,7 +153,7 @@ export default function Beranda() {
                 <ProductCard
                   key={p.id}
                   product={p}
-                  onAdd={addToCart}
+                  onAdd={isSeller ? null : addToCart}
                   adding={addingProductId === p.id}
                 />
               ))}
