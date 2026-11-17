@@ -30,14 +30,16 @@ export default function ProductCard({ product, onAdd, adding = false }) {
         <h3 className="card__name">{product.nama}</h3>
         <p className="card__price">{formatRupiah(product.harga)}</p>
         <p className="card__stock">Stok: {product.stok}</p>
-        <button
-          type="button"
-          className="cta cta--block"
-          disabled={soldOut || adding}
-          onClick={() => onAdd(product)}
-        >
-          {adding ? 'Menambahkan...' : 'Tambah ke Keranjang'}
-        </button>
+        {onAdd && (
+          <button
+            type="button"
+            className="cta cta--block"
+            disabled={soldOut || adding}
+            onClick={() => onAdd(product)}
+          >
+            {adding ? 'Menambahkan...' : 'Tambah ke Keranjang'}
+          </button>
+        )}
       </div>
     </article>
   )

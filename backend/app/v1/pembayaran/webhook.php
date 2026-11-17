@@ -44,9 +44,44 @@ if (str_starts_with($orderId, 'payment_notif_test')) {
     ]);
 }
 
-$expectedSignature = hash('sha512', $orderId . $statusCode . $grossAmount . $serverKey);
+$signatureSecret = getenv('MIDTRANS_SIGNATURE_KEY') ?: $serverKey;
+$expectedSignature = hash('sha512', $orderId . $statusCode . $grossAmount . $signatureSecret);
 
-if (!hash_equals($expectedSignature, $signatureKey)) {
+$isSignatureValid = hash_equals($expectedSignature, $signatureKey);
+
+// Fallback: Jika signature lokal tidak cocok (misal beda key di dashboard baru),
+// verifikasi langsung ke API resmi Midtrans via HTTPS
+if (!$isSignatureValid) {
+    $statusUrl = 'https://api.sandbox.midtrans.com/v2/' . urlencode($orderId) . '/status';
+    $ch = curl_init($statusUrl);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => [
+            'Accept: application/json',
+            'Authorization: Basic ' . base64_encode(trim($serverKey) . ':')
+        ],
+        CURLOPT_TIMEOUT => 10,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_SSL_VERIFYHOST => 0
+    ]);
+    $apiResp = curl_exec($ch);
+    $apiHttpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($apiHttpCode === 200 && $apiResp) {
+        $apiData = json_decode($apiResp, true);
+        if (
+            is_array($apiData)
+            && ($apiData['order_id'] ?? '') === $orderId
+            && in_array($apiData['transaction_status'] ?? '', ['settlement', 'capture', 'expire', 'cancel'], true)
+        ) {
+            $isSignatureValid = true;
+            $notification['transaction_status'] = $apiData['transaction_status'];
+        }
+    }
+}
+
+if (!$isSignatureValid) {
     sendResponse('error', 401, 'Signature notifikasi tidak valid', null);
 }
 

@@ -1,5 +1,5 @@
 import { api } from './api.js'
-
+import { fotoUrl } from './foto.js'
 export async function getCart() {
   const data = await api('/keranjang/daftar')
   if (!data || !Array.isArray(data.items)) {
@@ -14,7 +14,7 @@ export async function getCart() {
       quantity: Number(item.jumlah),
       beratGram: Number(item.berat_gram) || 100,
       stok: Number(item.stok),
-      image: item.foto_barang ? `/uploads/barang/${item.foto_barang}` : null,
+      image: fotoUrl(item.foto_barang),
       tersedia: Boolean(item.tersedia),
       subtotal: Number(item.subtotal),
     })),

@@ -271,13 +271,16 @@ async function handleSubmit(event) {
         // Jika snap.js berhasil dimuat, buka pop-up Snap langsung di layar:
         if (window.snap && paymentData?.snap_token) {
           window.snap.pay(paymentData.snap_token, {
-            onSuccess: (result) => {
+            onSuccess: async (result) => {
               saveMockOrder({
                 ...orderData,
                 statusPayment: 'Dibayar',
                 statusOrder: 'Sedang Diproses',
                 midtransOrderId: paymentData?.order_id,
               })
+              try {
+                await getPaymentStatusApi(orderData.id, paymentData?.order_id)
+              } catch (_) {}
               navigate('/pembayaran-berhasil')
             },
             onPending: (result) => {

@@ -1,0 +1,316 @@
+/* =========================================
+   DETAIL PESANAN SAYA (PEMBELI) - REVISI
+========================================= */
+.pembeli-detail-margin {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  padding: 0px 24px 60px;
+  position: relative;
+}
+
+.container-screen {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 1000px;
+  width: 100%;
+  padding: 40px 0px 20px;
+  position: relative;
+}
+
+/* Header & Judul */
+.container-screen .heading-2 {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.container-screen .text-wrapper-12 {
+  color: #3b1a0f;
+  font-family: "Inter-ExtraBold", Helvetica, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  margin-top: -1px;
+}
+
+.container-screen .text-wrapper-13 {
+  color: #6b6b6b;
+  font-family: "Inter-Regular", Helvetica, sans-serif;
+  font-size: 15px;
+  margin-top: 8px;
+  margin-bottom: 24px;
+}
+
+/* Kotak Status Full Width */
+.status-card-full {
+  background-color: #ffffff;
+  border: 1px solid #f0dccf;
+  border-radius: 16px;
+  padding: 24px 32px 32px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 24px;
+}
+
+.status-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.status-title {
+  color: #3b1a0f;
+  font-family: "Inter-ExtraBold", Helvetica, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0;
+}
+
+/* Timeline / Progress Bar */
+.timeline-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+/* Garis abu-abu dasar */
+.timeline-line-bg {
+  position: absolute;
+  top: 14px; /* Setengah dari tinggi lingkaran 28px */
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: #f0dccf;
+  z-index: 1;
+}
+
+/* Garis merah progress */
+.timeline-line-progress {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  height: 3px;
+  background-color: #c62828;
+  z-index: 2;
+  transition: width 0.4s ease;
+}
+
+.timeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  z-index: 3;
+  background-color: #ffffff;
+  padding: 0 12px;
+  width: 140px; /* Menjaga teks tetap rata tengah */
+}
+
+.timeline-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 3px solid #f0dccf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.timeline-circle.active {
+  border-color: #c62828;
+}
+
+.timeline-circle.completed {
+  background-color: #c62828;
+  border-color: #c62828;
+}
+
+.timeline-text {
+  font-family: "Inter-SemiBold", Helvetica, sans-serif;
+  font-size: 14px;
+  color: #6b6b6b;
+  text-align: center;
+}
+
+.timeline-text.active {
+  color: #3b1a0f;
+  font-family: "Inter-Bold", Helvetica, sans-serif;
+}
+
+/* Layout Grid Bawah */
+.pembeli-detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .pembeli-detail-grid {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.pembeli-detail-left {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pembeli-detail-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 320px;
+}
+
+/* Kotak Info Barang */
+.info-card {
+  background-color: #ffffff;
+  border: 1px solid #f0dccf;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.info-card-title {
+  color: #3b1a0f;
+  font-family: "Inter-ExtraBold", Helvetica, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0 0 20px 0;
+}
+
+/* Baris Barang */
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #f3e7df;
+}
+
+.item-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.item-name {
+  color: #3b1a0f;
+  font-family: "Inter-Bold", Helvetica, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.item-qty-price {
+  color: #6b6b6b;
+  font-family: "Inter-Regular", Helvetica, sans-serif;
+  font-size: 13.5px;
+}
+
+.item-subtotal {
+  color: #3b1a0f;
+  font-family: "Inter-Bold", Helvetica, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Kotak Catatan Pembeli */
+.catatan-card {
+  background-color: #fff6dd;
+  border: 1px solid #f2dca0;
+  border-left: 6px solid #e0a800;
+  border-radius: 12px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.catatan-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8a5a00;
+  font-family: "Inter-Bold", Helvetica, sans-serif;
+  font-size: 12.8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.catatan-text {
+  color: #3b1a0f;
+  font-family: "Inter-Regular", Helvetica, sans-serif;
+  font-size: 16px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Kotak Ringkasan (Kanan) */
+.ringkasan-card {
+  background-color: #ebc3ab;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: "Inter-Regular", Helvetica, sans-serif;
+  font-size: 15px;
+  color: #5a3525;
+  margin-bottom: 12px;
+}
+
+.summary-value {
+  color: #3b1a0f;
+  font-family: "Inter-Bold", Helvetica, sans-serif;
+  font-weight: 700;
+}
+
+.summary-divider {
+  height: 1px;
+  background-color: rgba(59, 26, 15, 0.15);
+  margin: 16px 0;
+}
+
+.summary-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.summary-total-label {
+  font-family: "Inter-Regular", Helvetica, sans-serif;
+  font-size: 15px;
+  color: #5a3525;
+}
+
+.summary-total-value {
+  color: #3b1a0f;
+  font-family: "Inter-ExtraBold", Helvetica, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}

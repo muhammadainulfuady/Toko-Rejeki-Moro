@@ -1,0 +1,130 @@
+/* =========================================
+   HALAMAN PESANAN SAYA (PEMBELI)
+========================================= */
+.pesanan-saya-margin {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  padding: 0px 24px 60px;
+  position: relative;
+}
+
+.pesanan-saya-container {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  max-width: 1000px;
+  width: 100%;
+  padding-top: 40px;
+}
+
+.pesanan-saya-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.pesanan-saya-title {
+  color: #3b1a0f;
+  font-family: "Inter-ExtraBold", Helvetica, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.pesanan-saya-subtitle {
+  color: #6b6b6b;
+  font-family: "Inter-Regular", Helvetica, sans-serif;
+  font-size: 16px;
+  margin: 0;
+}
+
+/* Container untuk menampung seluruh kartu pesanan secara berjejer ke bawah */
+.pesanan-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Desain Kartu Pesanan */
+.pesanan-card {
+  align-items: center;
+  background-color: #ffffff;
+  border: 1px solid #f0dccf;
+  border-radius: 18px;
+  display: flex;
+  gap: 20px;
+  padding: 22px 24px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.pesanan-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border-color: #e3d3c8;
+}
+
+/* Ikon Tas Belanja di kiri */
+.pesanan-icon-bg {
+  align-items: center;
+  background-color: #fbeee6;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  height: 44px;
+  width: 44px;
+  flex-shrink: 0;
+}
+
+.pesanan-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1; /* Mendorong elemen lain ke kanan */
+}
+
+.pesanan-id {
+  color: #3b1a0f;
+  font-family: "Inter-Bold", Helvetica, sans-serif;
+  font-size: 16.8px;
+  font-weight: 700;
+}
+
+.pesanan-date {
+  color: #6b6b6b;
+  font-family: "Inter-Regular", Helvetica, sans-serif;
+  font-size: 13.3px;
+}
+
+.pesanan-price {
+  color: #3b1a0f;
+  font-family: "Inter-Bold", Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin-right: 12px;
+}
+
+/* Tombol Lihat Detail */
+.btn-lihat-detail {
+  align-items: center;
+  border: 1px solid #c62828;
+  background-color: transparent;
+  border-radius: 10px;
+  color: #c62828;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: "Inter-Bold", Helvetica, sans-serif;
+  font-size: 14.4px;
+  font-weight: 700;
+  height: 38px;
+  justify-content: center;
+  padding: 0px 16px;
+  transition: background-color 0.15s;
+}
+
+.btn-lihat-detail:hover {
+  background-color: #fcebeb;
+}

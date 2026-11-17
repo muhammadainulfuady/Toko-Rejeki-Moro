@@ -9,6 +9,10 @@ import KelolaStok from './pages/KelolaStok.jsx'
 import Cart from './pages/Cart.jsx'
 import Checkout from './pages/Checkout.jsx'
 import PaymentSuccess from './pages/PaymentSuccess.jsx'
+import KelolaPesanan from './pages/KelolaPesanan.jsx'
+import DetailPesanan from './pages/DetailPesanan.jsx'
+import PesananSaya from './pages/PesananSaya.jsx'
+import DetailPesananSaya from './pages/DetailPesananSaya.jsx'
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
 import GuestRoute from './routes/GuestRoute.jsx'
 import { checkSession, getSession } from './services/auth.js'
@@ -87,6 +91,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/kelola-stok"
         element={
@@ -103,6 +108,43 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/kelola-pesanan"
+        element={
+          <ProtectedRoute roles={['penjual']}>
+            <KelolaPesanan />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/kelola-pesanan/:id"
+        element={
+          <ProtectedRoute roles={['penjual']}>
+            <DetailPesanan />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/pesanan-saya"
+        element={
+          <ProtectedRoute roles={['pembeli']}>
+            <PesananSaya />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/pesanan-saya/:id"
+        element={
+          <ProtectedRoute roles={['pembeli']}>
+            <DetailPesananSaya />
+          </ProtectedRoute>
+        }
+      />
+
       <Route
         path="/tambah-barang"
         element={
