@@ -1,5 +1,5 @@
 import { api } from './api.js'
-
+import { fotoUrl } from './foto.js'
 // Fallback kategori jika backend belum terhubung
 export const CATEGORIES = [
   'Semua',
@@ -25,7 +25,7 @@ export async function getProducts() {
       harga: item.harga,
       stok: item.stok,
       berat: item.berat_gram,
-      image: item.foto_barang ? `/uploads/barang/${item.foto_barang}` : null,
+      image: fotoUrl(item.foto_barang),
     }))
   } catch (error) {
     console.error('Gagal mengambil daftar barang dari backend:', error)

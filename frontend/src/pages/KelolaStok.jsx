@@ -5,6 +5,7 @@ import { api } from '../services/api.js'
 import { SearchIcon, PhotoPlaceholderIcon, CheckIcon } from '../components/icons.jsx'
 import '../styles/layout.css'
 import '../styles/kelolaStok.css'
+import { fotoUrl } from '../services/foto.js'
 
 export default function KelolaStok() {
   // Data states
@@ -226,7 +227,7 @@ export default function KelolaStok() {
                             <div className="stok-product-cell">
                               {item.foto_barang ? (
                                 <img
-                                  src={`/uploads/barang/${item.foto_barang}`}
+                                  src={fotoUrl(item.foto_barang)}
                                   alt={item.nama_barang}
                                   className="stok-product-thumb"
                                   onError={(e) => {
@@ -341,7 +342,7 @@ export default function KelolaStok() {
               <div className="modal-stok-product-chip">
                 {selectedItem.foto_barang ? (
                   <img
-                    src={`/uploads/barang/${selectedItem.foto_barang}`}
+                    src={fotoUrl(selectedItem.foto_barang)}
                     alt={selectedItem.nama_barang}
                     className="modal-stok-product-thumb"
                   />

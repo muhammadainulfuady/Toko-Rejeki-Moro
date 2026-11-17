@@ -20,6 +20,7 @@ import {
 } from "../components/icons.jsx";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
+import { fotoUrl } from "../services/foto.js";
 import "../styles/layout.css";
 import "../styles/admin.css";
 
@@ -139,9 +140,7 @@ export default function Admin() {
       stok: item.stok,
     });
     setEditPhotoFile(null);
-    setEditPhotoPreview(
-      item.foto_barang ? `/uploads/barang/${item.foto_barang}` : null,
-    );
+        setEditPhotoPreview(fotoUrl(item.foto_barang));
     setEditModalOpen(true);
   }
 
@@ -611,7 +610,7 @@ export default function Admin() {
                           <div className="product-cell">
                             {item.foto_barang ? (
                               <img
-                                src={`/uploads/barang/${item.foto_barang}`}
+                                src={fotoUrl(item.foto_barang)}
                                 alt={item.nama_barang}
                                 className="product-cell__thumb"
                                 onError={(e) => {
