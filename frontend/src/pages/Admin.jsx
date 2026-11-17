@@ -4,7 +4,6 @@ import { api } from "../services/api.js";
 import { getSession } from "../services/session.js";
 import {
   SearchIcon,
-  BellIcon,
   BoxIcon,
   AlertTriangleIcon,
   TrendingUpIcon,
@@ -19,7 +18,9 @@ import {
   PhotoPlaceholderIcon,
   CloudUploadIcon,
 } from "../components/icons.jsx";
+import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
+import "../styles/layout.css";
 import "../styles/admin.css";
 
 export default function Admin() {
@@ -340,7 +341,7 @@ export default function Admin() {
   }
 
   return (
-    <div className="kelola-page">
+    <div className="page kelola-page">
       {/* Toast Notification */}
       {toast && (
         <div className={`toast-notice toast-notice--${toast.type}`}>
@@ -349,71 +350,10 @@ export default function Admin() {
         </div>
       )}
 
-      {/* Seller Top Navigation Bar */}
-      <header className="seller-nav">
-        <div className="seller-nav__container">
-          <nav className="seller-nav__tabs" aria-label="Menu Navigasi Penjual">
-            <Link
-              to="/admin"
-              className="seller-nav__tab seller-nav__tab--active"
-            >
-              Kelola Produk
-            </Link>
-            <Link to="/kelola-stok" className="seller-nav__tab">
-              Kelola Stok
-            </Link>
-            <Link to="/tambah-barang" className="seller-nav__tab">
-              Tambah Barang
-            </Link>
-            <span
-              className="seller-nav__tab"
-              style={{ cursor: "pointer", opacity: 0.85 }}
-            >
-              Pesanan Masuk
-            </span>
-            <span
-              className="seller-nav__tab"
-              style={{ cursor: "pointer", opacity: 0.85 }}
-            >
-              Laporan Penjualan
-            </span>
-          </nav>
-
-          <div className="seller-nav__right">
-            <div className="status-toko-badge">
-              <span className="status-toko-badge__dot" />
-              <span>Toko Buka</span>
-            </div>
-
-            <button
-              type="button"
-              className="seller-nav__icon-btn"
-              title="Notifikasi Toko"
-              aria-label="Notifikasi"
-            >
-              <BellIcon />
-              <span className="seller-nav__badge-dot" />
-            </button>
-
-            <div className="seller-profile-chip">
-              <div className="seller-profile-chip__avatar">
-                {session?.nama
-                  ? session.nama.substring(0, 2).toUpperCase()
-                  : "IR"}
-              </div>
-              <div className="seller-profile-chip__info">
-                <span className="seller-profile-chip__name">
-                  {session?.nama || "Ibu Ratna"}
-                </span>
-                <span className="seller-profile-chip__role">Pemilik Toko</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Navbar showSearch={false} />
 
       {/* Main Body */}
-      <main className="kelola-container">
+      <main className="container kelola-container">
         {/* Page Title & Actions */}
         <section className="kelola-header">
           <div>
@@ -623,7 +563,7 @@ export default function Admin() {
                       colSpan="6"
                       style={{ textAlign: "center", padding: "40px 0" }}
                     >
-                      <p style={{ color: "#786558", fontSize: "0.9375rem" }}>
+                      <p style={{ color: "var(--muted)", fontSize: "0.9375rem" }}>
                         Memuat data barang toko...
                       </p>
                     </td>
@@ -636,14 +576,14 @@ export default function Admin() {
                     >
                       <p
                         style={{
-                          color: "#786558",
+                          color: "var(--muted)",
                           fontWeight: 600,
                           margin: "0 0 6px",
                         }}
                       >
                         Tidak ada barang ditemukan
                       </p>
-                      <span style={{ color: "#9c8a7d", fontSize: "0.8125rem" }}>
+                      <span style={{ color: "var(--muted)", fontSize: "0.8125rem" }}>
                         Coba ubah kata kunci pencarian atau filter kategori
                         Anda.
                       </span>
@@ -708,7 +648,7 @@ export default function Admin() {
 
                         {/* Price */}
                         <td>
-                          <span style={{ fontWeight: 700, color: "#b8432a", fontSize: "0.9375rem" }}>
+                          <span style={{ fontWeight: 700, color: "var(--red)", fontSize: "0.9375rem" }}>
                             Rp {Number(item.harga).toLocaleString("id-ID")}
                           </span>
                         </td>
@@ -762,11 +702,11 @@ export default function Admin() {
                           <div
                             style={{ display: "flex", flexDirection: "column" }}
                           >
-                            <span style={{ fontWeight: 600, color: "#3b2c22" }}>
+                            <span style={{ fontWeight: 600, color: "var(--ink)" }}>
                               Hari ini
                             </span>
                             <span
-                              style={{ fontSize: "0.75rem", color: "#8c7668" }}
+                              style={{ fontSize: "0.75rem", color: "var(--muted)" }}
                             >
                               oleh {session?.nama || "Bu Ratna"}
                             </span>
@@ -984,7 +924,7 @@ export default function Admin() {
                         style={{
                           margin: "4px 0 0",
                           fontSize: "0.6875rem",
-                          color: "#8c7668",
+                          color: "var(--muted)",
                         }}
                       >
                         Format JPG, PNG, atau WEBP (Maksimal 5 MB).
@@ -1036,7 +976,7 @@ export default function Admin() {
             </div>
 
             <div className="modal-body">
-              <p style={{ margin: 0, color: "#3b2c22", lineHeight: 1.5 }}>
+              <p style={{ margin: 0, color: "var(--ink)", lineHeight: 1.5 }}>
                 Apakah Anda yakin ingin menghapus barang{" "}
                 <strong>&ldquo;{itemToDelete.nama_barang}&rdquo;</strong> dari
                 katalog etalase toko?
@@ -1067,7 +1007,6 @@ export default function Admin() {
               <button
                 type="button"
                 className="btn-primary-maroon"
-                style={{ backgroundColor: "#dc2626" }}
                 disabled={isDeleting}
                 onClick={handleConfirmDelete}
               >
