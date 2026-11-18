@@ -128,3 +128,56 @@
 .btn-lihat-detail:hover {
   background-color: #fcebeb;
 }
+
+/* =========================================
+   PEMBERITAHUAN PESANAN DIBATALKAN (PPL-17)
+========================================= */
+.pesanan-batal-notif-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background-color: #fde8e8;
+  border: 1px solid #f5bcbc;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pesanan-batal-notif-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a81f1f;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.pesanan-batal-notif-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pesanan-batal-notif-title {
+  color: #a81f1f;
+  font-family: "Inter-Bold", Helvetica, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pesanan-batal-notif-item {
+  color: #7f1d1d;
+  font-family: "Inter-Regular", Helvetica, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.pesanan-batal-indicator {
+  display: inline-block;
+  color: #a81f1f;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-top: 2px;
+}
