@@ -4,10 +4,12 @@ import Footer from '../components/Footer.jsx'
 import HeroSection from '../components/HeroSection.jsx'
 import CategoryTabs from '../components/CategoryTabs.jsx'
 import ProductCard from '../components/ProductCard.jsx'
+import WarungClosedBanner from '../components/WarungClosedBanner.jsx'
 import { CATEGORIES, getCategories, getProducts } from '../services/products.js'
 import { addCartItem, getCart, getCartCount } from '../services/cart.js'
 import { Link, useNavigate } from 'react-router-dom'  
 import { getSession, logout } from '../services/auth.js'  
+import { useWarungStatus } from '../services/warung.js'
 import '../styles/layout.css'
 import '../styles/beranda.css'
 
@@ -40,6 +42,7 @@ export default function Beranda() {
   const navigate = useNavigate() // BARU
   const session = getSession()
   const isSeller = session?.role === 'penjual'
+  const [isOpen] = useWarungStatus()
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false) // BARU
   const [loggingOut, setLoggingOut] = useState(false) // BARU
@@ -135,7 +138,10 @@ export default function Beranda() {
           <p className="catalog__sub">
             {category === 'Semua' ? 'Barang yang tersedia di warung' : `Kategori: ${category}`}
           </p>
-          {!isSeller && cartCount > 0 && (
+
+          {!isOpen && <WarungClosedBanner />}
+
+          {!isSeller && cartCount > 0 && isOpen && (
             <Link className="catalog__cart-link" to="/keranjang">
               Lihat keranjang ({cartCount})
             </Link>
@@ -153,6 +159,7 @@ export default function Beranda() {
                 <ProductCard
                   key={p.id}
                   product={p}
+                  isWarungClosed={!isOpen}
                   onAdd={isSeller ? null : addToCart}
                   adding={addingProductId === p.id}
                 />

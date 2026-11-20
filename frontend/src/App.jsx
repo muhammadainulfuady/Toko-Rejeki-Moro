@@ -4,6 +4,7 @@ import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Beranda from './pages/Beranda.jsx'
 import Admin from './pages/Admin.jsx'
+import Dashboard from './pages/Dashboard.jsx'
 import TambahBarang from './pages/TambahBarang.jsx'
 import KelolaStok from './pages/KelolaStok.jsx'
 import Cart from './pages/Cart.jsx'
@@ -90,6 +91,18 @@ export default function App() {
             <Admin />
           </ProtectedRoute>
         }
+      />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute roles={['penjual']}>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/dashboard"
+        element={<Navigate to="/dashboard" replace />}
       />
 
       <Route
