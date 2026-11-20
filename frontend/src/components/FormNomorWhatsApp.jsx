@@ -27,7 +27,17 @@ export default function FormNomorWhatsApp() {
   }
 
   useEffect(() => {
-    muatNomor()
+    let aktif = true
+    api('/warung/whatsapp')
+      .then((data) => {
+        if (aktif) setSaatIni(data)
+      })
+      .catch(() => {
+        if (aktif) setSaatIni(null)
+      })
+    return () => {
+      aktif = false
+    }
   }, [])
 
   async function simpan(e) {

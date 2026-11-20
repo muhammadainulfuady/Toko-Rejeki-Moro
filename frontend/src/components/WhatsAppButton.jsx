@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
+import { api } from '../services/api.js'
 import '../styles/whatsapp.css'
-
-const API_URL = 'http://localhost:8000' // samakan dengan base URL di halaman lain
 
 function WhatsAppIcon() {
   return (
@@ -17,13 +16,18 @@ export default function WhatsAppButton({ pesan, inline = false, label = 'Chat pe
   const [wa, setWa] = useState(null)
 
   useEffect(() => {
+    let aktif = true
     const query = pesan ? `?pesan=${encodeURIComponent(pesan)}` : ''
-    fetch(`${API_URL}/app/v1/warung/whatsapp${query}`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.code === 200) setWa(json.data)
+    api(`/warung/whatsapp${query}`)
+      .then((data) => {
+        if (aktif) setWa(data)
       })
-      .catch(() => setWa(null))
+      .catch(() => {
+        if (aktif) setWa(null) // nomor belum diisi / server mati: tombol disembunyikan
+      })
+    return () => {
+      aktif = false
+    }
   }, [pesan])
 
   if (!wa?.wa_url) return null
