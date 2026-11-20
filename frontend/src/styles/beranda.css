@@ -54,6 +54,15 @@
   cursor: not-allowed;
 }
 
+.cta--closed,
+.cta--closed:disabled {
+  background-color: #d6deda !important;
+  color: #6b7280 !important;
+  cursor: not-allowed !important;
+  border: none !important;
+  font-weight: 600;
+}
+
 .cta--block {
   width: 100%;
 }

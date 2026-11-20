@@ -1,0 +1,62 @@
+/* Banner Warung Sedang Tutup */
+.warung-closed-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background-color: #291e18;
+  color: #ffffff;
+  padding: 18px 24px;
+  border-radius: 14px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(41, 30, 24, 0.12);
+}
+
+.warung-closed-banner__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  color: #ffffff;
+}
+
+.warung-closed-banner__icon svg {
+  width: 28px;
+  height: 28px;
+  stroke: #ffffff;
+}
+
+.warung-closed-banner__content {
+  flex: 1;
+}
+
+.warung-closed-banner__title {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.warung-closed-banner__desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: #e5dfda;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .warung-closed-banner {
+    padding: 14px 18px;
+    gap: 12px;
+  }
+
+  .warung-closed-banner__title {
+    font-size: 1rem;
+  }
+
+  .warung-closed-banner__desc {
+    font-size: 0.875rem;
+  }
+}

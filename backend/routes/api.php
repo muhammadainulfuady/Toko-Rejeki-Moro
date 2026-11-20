@@ -73,4 +73,10 @@ $router->post('/app/v1/pembayaran/checkout', 'pembayaran/checkout.php');
 $router->get('/app/v1/pembayaran/status',   'pembayaran/status.php');
 $router->post('/app/v1/pembayaran/webhook',  'pembayaran/webhook.php');
 
+// ==========================================
+// PPL-08: Status Buka / Tutup Warung
+// ==========================================
+$router->get('/app/v1/warung/status',         'warung/status.php');
+$router->post('/app/v1/warung/update_status', 'warung/updateStatus.php');
+
 return $router;

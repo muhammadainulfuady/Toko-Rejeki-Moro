@@ -11,10 +11,12 @@ import {
   TruckIcon,
   UserIcon,
 } from '../components/icons.jsx'
+import WarungClosedBanner from '../components/WarungClosedBanner.jsx'
 import { getSession } from '../services/auth.js'
 import { clearCart, getCart, getCartCount, searchDestinationApi,
   calculateShippingApi, createOrderApi, checkoutPaymentApi } from '../services/cart.js'
 import { createMockOrderId, saveMockOrder } from '../services/mockCheckout.js'
+import { useWarungStatus } from '../services/warung.js'
 import '../styles/layout.css'
 import '../styles/checkout.css'
 
@@ -69,6 +71,7 @@ function loadMidtransSnap(clientKey) {
 export default function Checkout() {
   const navigate = useNavigate()
   const session = getSession()
+  const [isOpen] = useWarungStatus()
   const [cart, setCart] = useState({ items: [], totalSubtotal: 0 })
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -205,6 +208,11 @@ async function handleSubmit(event) {
     event.preventDefault()
     setSubmitted(true)
     setSubmitError('')
+
+    if (!isOpen) {
+      setSubmitError('Warung sedang tutup. Silakan memesan kembali saat warung buka.')
+      return
+    }
 
     if (
       !address.trim() ||
@@ -346,6 +354,8 @@ async function handleSubmit(event) {
           <h1>Checkout</h1>
           <p>Periksa data pemesan, barang, dan pengiriman sebelum membuat pesanan.</p>
         </header>
+
+        {!isOpen && <WarungClosedBanner />}
 
         {submitted && (hasAddressError || hasPaymentError || items.length === 0 || hasUnavailableItems) && (
           <p className="checkout-alert" role="alert">
@@ -605,13 +615,23 @@ async function handleSubmit(event) {
                 {/* [EDIT BARIS INI] */}
                 <strong>{formatRupiah(subtotal + shippingFee)}</strong>
               </div>
-              <button
-                className="checkout-button checkout-button--block"
-                type="submit"
-                disabled={submitting || hasUnavailableItems}
-              >
-                {submitting ? 'Membuat Pesanan...' : 'Buat Pesanan'}
-              </button>
+              {!isOpen ? (
+                <button
+                  className="checkout-button checkout-button--block checkout-button--closed"
+                  type="button"
+                  disabled
+                >
+                  Warung Sedang Tutup
+                </button>
+              ) : (
+                <button
+                  className="checkout-button checkout-button--block"
+                  type="submit"
+                  disabled={submitting || hasUnavailableItems}
+                >
+                  {submitting ? 'Membuat Pesanan...' : 'Buat Pesanan'}
+                </button>
+              )}
               <Link className="checkout-summary__back" to="/keranjang">Kembali ke Keranjang</Link>
             </aside>
           </form>
