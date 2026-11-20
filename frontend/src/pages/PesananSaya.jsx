@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import "../styles/layout.css";
 import "../styles/PesananSaya.css";
+import WhatsAppButton from "../components/WhatsAppButton";
 
 export default function PesananSaya() {
   const navigate = useNavigate();
@@ -154,7 +155,7 @@ export default function PesananSaya() {
 
         </div>
       </div>
-
+      <WhatsAppButton pesan="Halo Admin Toko Rejeki Moro, saya mau tanya soal pesanan saya." />
       <Footer />
     </>
   );

@@ -23,6 +23,7 @@ import Footer from "../components/Footer.jsx";
 import { fotoUrl } from "../services/foto.js";
 import "../styles/layout.css";
 import "../styles/admin.css";
+import FormNomorWhatsApp from '../components/FormNomorWhatsApp'
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -790,6 +791,7 @@ export default function Admin() {
             </div>
           </div>
         </section>
+         <FormNomorWhatsApp />
       </main>
 
       {/* MODAL UBAH BARANG (PPL-03 & PPL-04) */}

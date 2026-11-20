@@ -10,6 +10,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { getSession, logout } from '../services/auth.js'  
 import '../styles/layout.css'
 import '../styles/beranda.css'
+import WhatsAppButton from "../components/WhatsAppButton";
 
  
 const modalStyles = {
@@ -164,7 +165,7 @@ export default function Beranda() {
 
       <Footer />
 
-       
+      {!isSeller && <WhatsAppButton />}
       {showLogoutConfirm && (
         <div
           style={modalStyles.overlay}
