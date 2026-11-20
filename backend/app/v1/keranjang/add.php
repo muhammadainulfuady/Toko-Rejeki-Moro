@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/../../../helpers/response.php';
+require_once __DIR__ . '/../../../helpers/warung.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendResponse('error', 405, 'Method tidak diizinkan. Gunakan POST', null);
@@ -40,6 +41,9 @@ if (is_bool($rawJumlah) || is_float($rawJumlah) || $jumlah === false || $jumlah 
 require_once __DIR__ . '/../../../config/database.php';
 
 try {
+
+    requireWarungBuka($pdo, 'Warung sedang tutup. Barang belum dapat ditambahkan ke keranjang.');
+    
     $pdo->beginTransaction();
 
     // Kunci baris barang agar penambahan bersamaan tidak melewati stok.

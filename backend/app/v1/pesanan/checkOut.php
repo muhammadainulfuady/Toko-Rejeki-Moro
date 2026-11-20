@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/../../../helpers/response.php';
 require_once __DIR__ . '/../../../config/database.php';
+require_once __DIR__ . '/../../../helpers/warung.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendResponse('error', 405, 'Method tidak diizinkan. Gunakan POST', null);
@@ -62,6 +63,9 @@ $statusPesanan = 'Masuk Antrean';
 
 
 try {
+
+    requireWarungBuka($pdo);
+    
     $pdo->beginTransaction();
 
     // 1. Ambil isi keranjang pengguna & kunci baris barang (FOR UPDATE) agar stok aman

@@ -7,22 +7,40 @@ import '../styles/layout.css'
 import '../styles/dashboard.css'
 
 export default function Dashboard() {
-  const [isOpen, setWarungStatus] = useWarungStatus()
+  const [isOpen, updateWarungStatus, loadingStatus] = useWarungStatus()
   const [showModal, setShowModal] = useState(false)
+  const [toggling, setToggling] = useState(false)
+  const [toggleError, setToggleError] = useState('')
 
-  function handleToggleClick() {
+  async function handleToggleClick() {
     if (isOpen) {
       // Jika warung sedang buka dan mau ditutup, minta konfirmasi
       setShowModal(true)
     } else {
-      // Jika warung sedang tutup dan mau dibuka, langsung buka
-      setWarungStatus(true)
+      // Jika warung sedang tutup dan mau dibuka, langsung panggil API
+      setToggling(true)
+      setToggleError('')
+      try {
+        await updateWarungStatus(true)
+      } catch (err) {
+        setToggleError(err.message)
+      } finally {
+        setToggling(false)
+      }
     }
   }
 
-  function confirmCloseWarung() {
-    setWarungStatus(false)
+  async function confirmCloseWarung() {
+    setToggling(true)
+    setToggleError('')
     setShowModal(false)
+    try {
+      await updateWarungStatus(false)
+    } catch (err) {
+      setToggleError(err.message)
+    } finally {
+      setToggling(false)
+    }
   }
 
   return (
@@ -36,6 +54,9 @@ export default function Dashboard() {
         </header>
 
         {/* Status Card Utama */}
+        {loadingStatus ? (
+          <p className="dashboard-status-desc" role="status">Memuat status warung...</p>
+        ) : (
         <section
           className={`dashboard-status-card ${
             isOpen ? 'dashboard-status-card--open' : 'dashboard-status-card--closed'
@@ -63,6 +84,7 @@ export default function Dashboard() {
                 ? 'Pembeli bisa melihat katalog dan membuat pesanan.'
                 : 'Pembeli hanya bisa melihat katalog. Pemesanan dikunci sampai warung dibuka lagi.'}
             </p>
+            {toggleError && <p className="dashboard-status-desc" role="alert" style={{ color: '#e74c3c', marginTop: 8 }}>{toggleError}</p>}
           </div>
 
           <div className="dashboard-toggle-container">
@@ -75,12 +97,14 @@ export default function Dashboard() {
                 isOpen ? 'dashboard-toggle-switch--open' : 'dashboard-toggle-switch--closed'
               }`}
               onClick={handleToggleClick}
+              disabled={toggling}
             >
               <span className="dashboard-toggle-knob" />
             </button>
-            <span className="dashboard-toggle-label">{isOpen ? 'Buka' : 'Tutup'}</span>
+            <span className="dashboard-toggle-label">{toggling ? 'Memproses...' : isOpen ? 'Buka' : 'Tutup'}</span>
           </div>
         </section>
+        )}
 
         {/* 2 Info Cards */}
         <section className="dashboard-rules-grid">
