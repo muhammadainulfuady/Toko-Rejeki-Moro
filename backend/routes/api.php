@@ -31,6 +31,11 @@ $router->put('/app/v1/barang/ubah',      'barang/update.php');
 $router->delete('/app/v1/barang/hapus',  'barang/delete.php');
 
 // ==========================================
+// PPL-20: Daftar Barang Jarang Dibeli (Issue #22)
+// ==========================================
+$router->get('/app/v1/barang/jarang-dibeli', 'barang/jarang_dibeli.php');
+
+// ==========================================
 // PPL-09: Keranjang Belanja Pembeli
 // ==========================================
 $router->get('/app/v1/keranjang/daftar',    'keranjang/list.php');
