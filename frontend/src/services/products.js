@@ -1,5 +1,6 @@
 import { api } from './api.js'
 import { fotoUrl } from './foto.js'
+
 // Fallback kategori jika backend belum terhubung
 export const CATEGORIES = [
   'Semua',
@@ -46,5 +47,18 @@ export async function getCategories() {
   } catch (error) {
     console.error('Gagal mengambil daftar kategori dari backend:', error)
     return CATEGORIES
+  }
+}
+
+/**
+ * Mengambil daftar barang paling jarang dibeli dari API Backend (/barang/jarang-dibeli)
+ */
+export async function getBarangJarangDibeli(limit = 5) {
+  try {
+    const data = await api(`/barang/jarang-dibeli?limit=${limit}`)
+    return Array.isArray(data) ? data : []
+  } catch (error) {
+    console.error('Gagal mengambil daftar barang jarang dibeli:', error)
+    return []
   }
 }

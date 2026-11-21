@@ -13,6 +13,7 @@ import KelolaPesanan from './pages/KelolaPesanan.jsx'
 import DetailPesanan from './pages/DetailPesanan.jsx'
 import PesananSaya from './pages/PesananSaya.jsx'
 import DetailPesananSaya from './pages/DetailPesananSaya.jsx'
+import Dashboard from './pages/Dashboard'
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
 import GuestRoute from './routes/GuestRoute.jsx'
 import { checkSession, getSession } from './services/auth.js'
@@ -123,6 +124,15 @@ export default function App() {
         element={
           <ProtectedRoute roles={['penjual']}>
             <DetailPesanan />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute roles={['penjual']}>
+            <Dashboard />
           </ProtectedRoute>
         }
       />
