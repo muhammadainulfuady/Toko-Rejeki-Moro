@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import "../styles/layout.css";
 import "../styles/DetailPesananSaya.css";
+import WhatsAppButton from "../components/WhatsAppButton";
 
 export default function DetailPesananSaya() {
   const { id } = useParams();
@@ -277,7 +278,7 @@ export default function DetailPesananSaya() {
 
         </div>
       </div>
-
+      <WhatsAppButton pesan="Halo Admin Toko Rejeki Moro, saya mau tanya soal pesanan saya." />
       <Footer />
     </>
   );

@@ -36,12 +36,264 @@
       "name": "PPL-13 Pembayaran",
       "description": "Checkout COD/QRIS dan notifikasi pembayaran Midtrans Sandbox."
     },
+     {
+      "name": "Warung",
+      "description": "Pengaturan dan komunikasi dengan warung."
+    },
     {
       "name": "PPL-08 Status Buka/Tutup Warung",
       "description": "Endpoint status operasional warung (Tabel `pengaturan_warung` — PPL-08). Saat warung tutup, pembuatan pesanan baru dan penambahan barang ke keranjang ditolak oleh server."
     }
   ],
   "paths": {
+    "/warung/whatsapp": {
+      "get": {
+        "tags": [
+          "Warung"
+        ],
+        "summary": "Ambil tautan WhatsApp warung",
+        "description": "Endpoint publik untuk mengambil nomor dan tautan WhatsApp warung. Jika `pesan` tidak diberikan, sistem menggunakan template pesan default.",
+        "parameters": [
+          {
+            "name": "pesan",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "Halo, saya ingin bertanya tentang produk."
+            },
+            "description": "Teks yang akan diisi pada percakapan WhatsApp."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tautan WhatsApp warung berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Tautan WhatsApp warung berhasil diambil"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "no_whatsapp_warung": {
+                          "type": "string",
+                          "example": "081234567890"
+                        },
+                        "no_whatsapp_formatted": {
+                          "type": "string",
+                          "example": "6281234567890"
+                        },
+                        "status_buka": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "template_pesan": {
+                          "type": "string",
+                          "example": "Halo Admin Toko Rejeki Moro, saya ingin bertanya mengenai produk/pesanan di web."
+                        },
+                        "wa_url": {
+                          "type": "string",
+                          "format": "uri",
+                          "example": "https://wa.me/6281234567890?text=Halo%20Admin%20Toko%20Rejeki%20Moro%2C%20saya%20ingin%20bertanya%20mengenai%20produk%2Fpesanan%20di%20web."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "OK",
+                  "code": 200,
+                  "message": "Tautan WhatsApp warung berhasil diambil",
+                  "data": {
+                    "no_whatsapp_warung": "081234567890",
+                    "no_whatsapp_formatted": "6281234567890",
+                    "status_buka": true,
+                    "template_pesan": "Halo Admin Toko Rejeki Moro, saya ingin bertanya mengenai produk/pesanan di web.",
+                    "wa_url": "https://wa.me/6281234567890?text=Halo%20Admin%20Toko%20Rejeki%20Moro%2C%20saya%20ingin%20bertanya%20mengenai%20produk%2Fpesanan%20di%20web."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pengaturan atau nomor WhatsApp warung tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 404,
+                  "message": "Nomor WhatsApp warung belum tersedia",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/warung/update_whatsapp": {
+      "put": {
+        "tags": [
+          "Warung"
+        ],
+        "summary": "Perbarui nomor WhatsApp warung",
+        "description": "Memerlukan sesi login dengan role Penjual. Nomor dibersihkan menjadi digit saja dan harus memiliki panjang 10 sampai 15 digit.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "no_whatsapp_warung"
+                ],
+                "properties": {
+                  "no_whatsapp_warung": {
+                    "type": "string",
+                    "example": "081234567890",
+                    "description": "Nomor WhatsApp warung; dapat berisi spasi, tanda hubung, atau tanda plus."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nomor WhatsApp warung berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Nomor WhatsApp warung berhasil diperbarui"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "no_whatsapp_warung": {
+                          "type": "string",
+                          "example": "081234567890"
+                        },
+                        "no_whatsapp_formatted": {
+                          "type": "string",
+                          "example": "6281234567890"
+                        },
+                        "wa_url": {
+                          "type": "string",
+                          "format": "uri",
+                          "example": "https://wa.me/6281234567890?text=Halo%20Admin%20Toko%20Rejeki%20Moro%2C%20saya%20ingin%20bertanya%20mengenai%20produk%2Fpesanan%20di%20web."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "OK",
+                  "code": 200,
+                  "message": "Nomor WhatsApp warung berhasil diperbarui",
+                  "data": {
+                    "no_whatsapp_warung": "081234567890",
+                    "no_whatsapp_formatted": "6281234567890",
+                    "wa_url": "https://wa.me/6281234567890?text=Halo%20Admin%20Toko%20Rejeki%20Moro%2C%20saya%20ingin%20bertanya%20mengenai%20produk%2Fpesanan%20di%20web."
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nomor tidak diisi atau panjang digit tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 400,
+                  "message": "Nomor WhatsApp harus terdiri dari 10 sampai 15 digit",
+                  "data": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesi login tidak aktif",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 401,
+                  "message": "Anda belum login. Akses ditolak.",
+                  "data": null
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role bukan Penjual",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 403,
+                  "message": "Akses ditolak. Fitur ini khusus untuk Penjual",
+                  "data": null
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pengaturan warung tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 404,
+                  "message": "Pengaturan warung tidak ditemukan",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/barang/daftar": {
       "get": {
         "tags": [
