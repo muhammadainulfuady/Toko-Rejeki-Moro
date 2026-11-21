@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
+import PopularProducts from '../components/PopularProducts.jsx'
 import { LockIcon } from '../components/icons.jsx'
 import { useWarungStatus } from '../services/warung.js'
 import '../styles/layout.css'
@@ -124,6 +125,9 @@ export default function Dashboard() {
             </ul>
           </article>
         </section>
+
+        {/* 5 Barang Terpopuler (PPL-19) */}
+        <PopularProducts />
       </main>
 
       <Footer />

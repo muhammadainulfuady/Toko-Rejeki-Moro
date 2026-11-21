@@ -83,4 +83,9 @@ $router->put('/app/v1/warung/update_whatsapp', 'warung/update_whatsapp.php');
 $router->get('/app/v1/warung/status',         'warung/status.php');
 $router->post('/app/v1/warung/update_status', 'warung/updateStatus.php');
 
+// ==========================================
+// PPL-19: Daftar 5 Barang Terpopuler (Dashboard Penjual)
+// ==========================================
+$router->get('/app/v1/laporan/terpopuler', 'laporan/terpopuler.php');
+
 return $router;
