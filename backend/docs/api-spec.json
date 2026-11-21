@@ -36,9 +36,13 @@
       "name": "PPL-13 Pembayaran",
       "description": "Checkout COD/QRIS dan notifikasi pembayaran Midtrans Sandbox."
     },
-    {
+     {
       "name": "Warung",
       "description": "Pengaturan dan komunikasi dengan warung."
+    },
+    {
+      "name": "PPL-08 Status Buka/Tutup Warung",
+      "description": "Endpoint status operasional warung (Tabel `pengaturan_warung` — PPL-08). Saat warung tutup, pembuatan pesanan baru dan penambahan barang ke keranjang ditolak oleh server."
     }
   ],
   "paths": {
@@ -2151,7 +2155,101 @@
           }
         }
       }
+    },
+  "/warung/status": {
+  "get": {
+    "tags": ["PPL-08 Status Buka/Tutup Warung"],
+    "summary": "Ambil status & pengaturan warung",
+    "description": "Endpoint publik (tanpa login) untuk Pembeli maupun Penjual. `status_buka` bertipe boolean (`true` = buka, `false` = tutup).",
+    "responses": {
+      "200": {
+        "description": "Status warung berhasil diambil",
+        "content": {
+          "application/json": {
+            "example": {
+              "status": "OK",
+              "code": 200,
+              "message": "Status warung berhasil diambil",
+              "data": {
+                "id_pengaturan_warung": 1,
+                "status_buka": true,
+                "no_whatsapp_warung": "081234567890",
+                "lokasi_asal_id": 31517,
+                "lokasi_asal_nama": "Kabupaten Sleman"
+              }
+            }
+          }
+        }
+      },
+      "404": {
+        "description": "Baris pengaturan warung belum ada di database",
+        "content": {
+          "application/json": {
+            "example": { "status": "error", "code": 404, "message": "Pengaturan warung belum tersedia", "data": null }
+          }
+        }
+      },
+      "500": { "description": "Kesalahan server saat membaca database" }
     }
+  }
+},
+"/warung/update_status": {
+  "post": {
+    "tags": ["PPL-08 Status Buka/Tutup Warung"],
+    "summary": "Ubah status buka/tutup warung",
+    "description": "Memerlukan sesi PHP aktif dengan role **Penjual**. `status_buka` wajib boolean sungguhan (`true`/`false`); string `\"false\"` atau angka `0` ditolak. Nilai `false` adalah input yang sah (menutup warung). Saat warung tutup, `POST /pesanan/create` dan `POST /keranjang/tambah` mengembalikan 400; pembayaran, pengelolaan pesanan yang sudah masuk, dan katalog tetap berjalan.",
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": ["status_buka"],
+            "properties": {
+              "status_buka": { "type": "boolean", "example": false, "description": "true = buka warung, false = tutup warung" }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Status warung berhasil diubah",
+        "content": {
+          "application/json": {
+            "example": { "status": "OK", "code": 200, "message": "Warung berhasil ditutup", "data": { "status_buka": false } }
+          }
+        }
+      },
+      "400": {
+        "description": "Parameter status_buka kosong atau bukan boolean",
+        "content": {
+          "application/json": {
+            "example": { "status": "error", "code": 400, "message": "Parameter status_buka wajib diisi", "data": null }
+          }
+        }
+      },
+      "401": {
+        "description": "Belum login",
+        "content": {
+          "application/json": {
+            "example": { "status": "error", "code": 401, "message": "Anda belum login. Akses ditolak.", "data": null }
+          }
+        }
+      },
+      "403": {
+        "description": "Bukan Penjual",
+        "content": {
+          "application/json": {
+            "example": { "status": "error", "code": 403, "message": "Akses ditolak. Fitur ini khusus untuk Penjual", "data": null }
+          }
+        }
+      },
+      "404": { "description": "Baris pengaturan warung belum ada di database" },
+      "500": { "description": "Kesalahan server saat menyimpan" }
+    }
+  }
+}
   },
   "components": {
     "schemas": {

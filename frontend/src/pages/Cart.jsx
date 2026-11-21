@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
+import WarungClosedBanner from '../components/WarungClosedBanner.jsx'
 import { CartIcon, PhotoPlaceholderIcon, TrashIcon, TruckIcon } from '../components/icons.jsx'
 import { getCart, getCartCount, removeCartItem, updateCartItem } from '../services/cart.js'
 import { getProducts } from '../services/products.js'
+import { useWarungStatus } from '../services/warung.js'
 import '../styles/layout.css'
 import '../styles/cart.css'
 
@@ -29,6 +31,7 @@ function addProductDetails(cart, products) {
 
 export default function Cart() {
   const navigate = useNavigate()
+  const [isOpen] = useWarungStatus()
   const [cart, setCart] = useState({ items: [], totalSubtotal: 0 })
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
@@ -103,6 +106,8 @@ export default function Cart() {
           <h1>Keranjang Belanja</h1>
           <p>Periksa barang dan jumlahnya sebelum checkout.</p>
         </header>
+
+        {!isOpen && <WarungClosedBanner />}
 
         {loading ? (
           <p className="cart-error" role="status">Memuat keranjang dari database...</p>
@@ -194,7 +199,15 @@ export default function Cart() {
                 <span>Subtotal</span>
                 <strong>{formatRupiah(cart.totalSubtotal)}</strong>
               </div>
-              {hasUnavailableItems ? (
+              {!isOpen ? (
+                <button
+                  className="cart-button cart-button--block cart-button--closed"
+                  type="button"
+                  disabled
+                >
+                  Warung Sedang Tutup
+                </button>
+              ) : hasUnavailableItems ? (
                 <p className="cart-error" role="alert">
                   Perbarui jumlah atau hapus barang yang stoknya tidak mencukupi sebelum checkout.
                 </p>
