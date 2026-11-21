@@ -46,8 +46,8 @@ try {
             b.harga AS harga_jual,
             b.stok,
             b.foto_barang,
-            COALESCE(SUM(dp.jumlah_beli), 0) AS total_terjual,
-            COALESCE(SUM(dp.jumlah_beli * dp.harga_satuan), 0) AS total_pendapatan,
+            COALESCE(SUM(CASE WHEN p.id_pesanan IS NOT NULL THEN dp.jumlah_beli ELSE 0 END), 0) AS total_terjual,
+            COALESCE(SUM(CASE WHEN p.id_pesanan IS NOT NULL THEN dp.jumlah_beli * dp.harga_satuan ELSE 0 END), 0) AS total_pendapatan,
             MAX(p.waktu_pesan) AS terakhir_terjual
         FROM barang b
         INNER JOIN kategori k ON k.id_kategori = b.id_kategori
