@@ -331,3 +331,323 @@
     flex-direction: column-reverse;
   }
 }
+
+/* ============================================================
+   5 BARANG TERPOPULER (PPL-19)
+   ============================================================ */
+
+.popular-section {
+  margin-top: 40px;
+}
+
+.popular-header {
+  margin-bottom: 16px;
+}
+
+.popular-title {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.popular-subtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Card Container */
+.popular-card {
+  background-color: #ffffff;
+  border: 1px solid #ebd9cf;
+  border-radius: 16px;
+  box-shadow: 0 2px 6px rgba(59, 26, 15, 0.02);
+  overflow: hidden;
+}
+
+/* Empty State */
+.popular-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.popular-empty__icon-box {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: #f7d6c8;
+  color: #c22e2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.popular-empty__title {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #22140d;
+}
+
+.popular-empty__desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* List with Data */
+.popular-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.popular-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid #f3ece6;
+  gap: 16px;
+  transition: background-color 0.15s ease;
+}
+
+.popular-item:last-child {
+  border-bottom: none;
+}
+
+.popular-item:hover {
+  background-color: #fdfaf8;
+}
+
+.popular-item__left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.popular-rank-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-right: 16px;
+}
+
+.popular-rank-badge--1 {
+  background-color: #fef08a;
+  color: #713f12;
+}
+
+.popular-rank-badge--other {
+  background-color: #f4ede7;
+  color: #4a3428;
+}
+
+.popular-item__thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background-color: #fbf5f1;
+  border: 1px solid #ebd9cf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin-right: 16px;
+}
+
+.popular-item__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.popular-item__thumb-placeholder {
+  color: #b59385;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popular-item__info {
+  flex: 1;
+  min-width: 0;
+  padding-right: 24px;
+}
+
+.popular-item__name {
+  margin: 0 0 3px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #22140d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.popular-item__category {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Progress bar */
+.popular-progress {
+  width: 100%;
+  max-width: 520px;
+  height: 6px;
+  background-color: #f5eae3;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.popular-progress__bar {
+  height: 100%;
+  background-color: #b91c1c;
+  border-radius: 999px;
+  transition: width 0.4s ease-out;
+}
+
+.popular-item__right {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  flex-shrink: 0;
+}
+
+.popular-sales {
+  text-align: right;
+  min-width: 65px;
+}
+
+.popular-sales__number {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #22140d;
+  line-height: 1.1;
+}
+
+.popular-sales__label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.popular-stock {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #4a3428;
+  min-width: 85px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Alert Banner */
+.popular-alert-banner {
+  margin-top: 16px;
+  background-color: #fffbeb;
+  border: 1px solid #fef3c7;
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.popular-alert-banner__icon {
+  color: #b45309;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.popular-alert-banner__text {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #92400e;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Loading & Error States */
+.popular-loading,
+.popular-error {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.popular-error-btn {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #b91c1c;
+  background-color: #ffffff;
+  color: #b91c1c;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.popular-error-btn:hover {
+  background-color: #fef2f2;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .popular-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+  }
+
+  .popular-item__left {
+    width: 100%;
+  }
+
+  .popular-item__info {
+    padding-right: 0;
+  }
+
+  .popular-progress {
+    max-width: 100%;
+  }
+
+  .popular-item__right {
+    width: 100%;
+    justify-content: space-between;
+    padding-left: 52px;
+    gap: 16px;
+  }
+
+  .popular-sales {
+    text-align: left;
+  }
+
+  .popular-stock {
+    text-align: right;
+  }
+}
+
