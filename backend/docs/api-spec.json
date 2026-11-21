@@ -39,6 +39,11 @@
     {
       "name": "PPL-08 Status Buka/Tutup Warung",
       "description": "Endpoint status operasional warung (Tabel `pengaturan_warung` — PPL-08). Saat warung tutup, pembuatan pesanan baru dan penambahan barang ke keranjang ditolak oleh server."
+    },
+
+    {
+      "name": "PPL-19 Barang Terpopuler",
+      "description": "Daftar 5 barang terlaris untuk dashboard Penjual, dihitung dari pesanan berstatus `Sudah Selesai`."
     }
   ],
   "paths": {
@@ -1997,7 +2002,72 @@
       "500": { "description": "Kesalahan server saat menyimpan" }
     }
   }
-}
+},
+  "/laporan/terpopuler": {
+    "get": {
+      "tags": ["PPL-19 Barang Terpopuler"],
+      "summary": "Daftar 5 barang terpopuler",
+      "description": "Khusus **Penjual** (wajib sesi login aktif). Menjumlahkan `jumlah_beli` per barang dari pesanan berstatus `Sudah Selesai`, diurutkan dari yang terbanyak, maksimal 5 data. Pesanan `Masuk Antrean`, `Sedang Diproses`, dan `Dibatalkan` tidak dihitung. Barang yang sudah dihapus dari katalog (`status_aktif = 0`) tidak ditampilkan. Jika total sama, diurutkan berdasarkan nama barang. Dihitung langsung dari data transaksi setiap kali dipanggil, jadi otomatis berubah saat status pesanan berubah. Jika belum ada pesanan selesai, `data` berupa array kosong.",
+      "responses": {
+        "200": {
+          "description": "Daftar barang terpopuler berhasil diambil",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "example": "OK" },
+                  "code": { "type": "integer", "example": 200 },
+                  "message": { "type": "string", "example": "Daftar barang terpopuler berhasil diambil" },
+                  "data": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "peringkat": { "type": "integer", "example": 1 },
+                        "id_barang": { "type": "integer", "example": 101 },
+                        "nama_barang": { "type": "string", "example": "Indomie Goreng" },
+                        "foto_barang": { "type": "string", "example": "indomie.jpg" },
+                        "stok": { "type": "integer", "example": 40 },
+                        "total_terjual": { "type": "integer", "example": 15 }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "status": "OK",
+                "code": 200,
+                "message": "Daftar barang terpopuler berhasil diambil",
+                "data": [
+                  { "peringkat": 1, "id_barang": 101, "nama_barang": "Indomie Goreng", "foto_barang": "indomie.jpg", "stok": 40, "total_terjual": 15 },
+                  { "peringkat": 2, "id_barang": 103, "nama_barang": "Beras 5 Kg", "foto_barang": "beras.jpg", "stok": 20, "total_terjual": 8 }
+                ]
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Belum login",
+          "content": {
+            "application/json": {
+              "example": { "status": "error", "code": 401, "message": "Anda belum login. Akses ditolak.", "data": null }
+            }
+          }
+        },
+        "403": {
+          "description": "Bukan Penjual",
+          "content": {
+            "application/json": {
+              "example": { "status": "error", "code": 403, "message": "Akses ditolak. Fitur ini khusus untuk Penjual", "data": null }
+            }
+          }
+        },
+        "500": { "description": "Kesalahan server saat mengambil data" }
+      }
+    }
+  }
   },
   "components": {
     "schemas": {
