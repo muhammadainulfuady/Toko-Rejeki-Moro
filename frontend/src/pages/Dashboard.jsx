@@ -5,6 +5,7 @@ import PopularProducts from '../components/PopularProducts.jsx'
 import { LockIcon } from '../components/icons.jsx'
 import { useWarungStatus } from '../services/warung.js'
 import { getBarangJarangDibeli } from '../services/products.js'
+import { fotoUrl } from '../services/foto.js'
 import '../styles/layout.css'
 import '../styles/dashboard.css'
 
@@ -15,6 +16,29 @@ const BoxIcon = () => (
     <line x1="12" y1="22.08" x2="12" y2="12" />
   </svg>
 );
+
+function JdProductThumb({ foto, nama }) {
+  const [hasError, setHasError] = useState(false);
+  const url = fotoUrl(foto);
+
+  if (!url || hasError) {
+    return (
+      <div className="jd-icon-box" aria-hidden="true">
+        <BoxIcon />
+      </div>
+    );
+  }
+
+  return (
+    <div className="jd-icon-box">
+      <img
+        src={url}
+        alt={nama}
+        onError={() => setHasError(true)}
+      />
+    </div>
+  );
+}
 
 const InfoIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a5a00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -185,9 +209,7 @@ export default function Dashboard() {
                     <div className="jd-row" key={item.id_barang || index}>
                       <div className="jd-rank">{index + 1}</div>
 
-                      <div className="jd-icon-box">
-                        <BoxIcon />
-                      </div>
+                      <JdProductThumb foto={item.foto_barang} nama={item.nama_barang} />
 
                       <div className="jd-info">
                         <div className="jd-name">{item.nama_barang}</div>
