@@ -651,3 +651,228 @@
   }
 }
 
+
+
+/* ============================================================
+   PPL-20: DAFTAR 5 BARANG PALING JARANG DIBELI
+   ============================================================ */
+
+.jd-section {
+  width: 100%;
+  padding: 24px 0;
+}
+
+.jd-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.jd-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jd-title {
+  margin: 0;
+  color: #3b1a0f;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.jd-subtitle {
+  margin: 0;
+  color: #6b6b6b;
+  font-size: 15px;
+}
+
+.jd-card {
+  background-color: #ffffff;
+  border: 1px solid #f0dccf;
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 8px 0;
+}
+
+.jd-empty {
+  padding: 32px 24px;
+  text-align: center;
+  color: #6b6b6b;
+  font-size: 14px;
+}
+
+.jd-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 24px;
+  border-top: 1px solid #f3e7df;
+}
+
+.jd-row:first-child {
+  border-top: none;
+}
+
+.jd-rank {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  background-color: #f3e7df;
+  color: #3b1a0f;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.jd-icon-box {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  background-color: #fbeee6;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.jd-icon-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.jd-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jd-name {
+  color: #3b1a0f;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.jd-category {
+  color: #6b6b6b;
+  font-size: 13px;
+}
+
+.jd-progress-track {
+  width: 100%;
+  height: 8px;
+  margin-top: 6px;
+  background-color: #f3e7df;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.jd-progress-fill {
+  height: 100%;
+  background-color: #b9a79a;
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+
+.jd-sold {
+  width: 110px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.jd-sold-count {
+  color: #3b1a0f;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.jd-sold-label {
+  color: #6b6b6b;
+  font-size: 13px;
+}
+
+.jd-stock {
+  width: 120px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.jd-stock-text {
+  color: #3b1a0f;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.jd-badge-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background-color: #fde8e8;
+  border: 1px solid #f5bcbc;
+  border-radius: 999px;
+  color: #a81f1f;
+  font-size: 12.8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.jd-dot {
+  width: 7px;
+  height: 7px;
+  background-color: #a81f1f;
+  border-radius: 50%;
+}
+
+.jd-tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background-color: #fff6dd;
+  border-radius: 12px;
+}
+
+.jd-tip-text {
+  margin: 0;
+  color: #8a5a00;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .jd-row {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .jd-info {
+    flex-basis: calc(100% - 110px);
+  }
+
+  .jd-sold,
+  .jd-stock {
+    width: auto;
+    flex: 1;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .jd-stock {
+    justify-content: flex-end;
+  }
+}

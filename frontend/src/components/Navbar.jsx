@@ -15,6 +15,7 @@ export default function Navbar({
   const session = getSession();
 
   const isSellerPage =
+    location.pathname.startsWith("/dashboard") ||
     location.pathname.startsWith("/tambah-barang") ||
     location.pathname.startsWith("/kelola-stok") ||
     location.pathname.startsWith("/kelola-pesanan") ||
