@@ -4,6 +4,7 @@ import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Beranda from './pages/Beranda.jsx'
 import Admin from './pages/Admin.jsx'
+import Dashboard from './pages/Dashboard.jsx'
 import TambahBarang from './pages/TambahBarang.jsx'
 import KelolaStok from './pages/KelolaStok.jsx'
 import Cart from './pages/Cart.jsx'
@@ -13,7 +14,6 @@ import KelolaPesanan from './pages/KelolaPesanan.jsx'
 import DetailPesanan from './pages/DetailPesanan.jsx'
 import PesananSaya from './pages/PesananSaya.jsx'
 import DetailPesananSaya from './pages/DetailPesananSaya.jsx'
-import Dashboard from './pages/Dashboard'
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
 import GuestRoute from './routes/GuestRoute.jsx'
 import { checkSession, getSession } from './services/auth.js'
@@ -92,6 +92,18 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute roles={['penjual']}>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/dashboard"
+        element={<Navigate to="/dashboard" replace />}
+      />
 
       <Route
         path="/kelola-stok"
@@ -124,15 +136,6 @@ export default function App() {
         element={
           <ProtectedRoute roles={['penjual']}>
             <DetailPesanan />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute roles={['penjual']}>
-            <Dashboard />
           </ProtectedRoute>
         }
       />

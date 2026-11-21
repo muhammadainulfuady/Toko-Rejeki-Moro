@@ -259,6 +259,15 @@
   width: 100%;
 }
 
+.cart-button:disabled,
+.cart-button--closed,
+.cart-button--closed:disabled {
+  background-color: #d6deda !important;
+  color: #6b7280 !important;
+  cursor: not-allowed !important;
+  border: none !important;
+}
+
 .cart-summary__continue {
   display: block;
   margin-top: 12px;

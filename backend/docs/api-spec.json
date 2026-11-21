@@ -36,12 +36,272 @@
       "name": "PPL-13 Pembayaran",
       "description": "Checkout COD/QRIS dan notifikasi pembayaran Midtrans Sandbox."
     },
+     {
+      "name": "Warung",
+      "description": "Pengaturan dan komunikasi dengan warung."
+    },
+    {
+      "name": "PPL-08 Status Buka/Tutup Warung",
+      "description": "Endpoint status operasional warung (Tabel `pengaturan_warung` — PPL-08). Saat warung tutup, pembuatan pesanan baru dan penambahan barang ke keranjang ditolak oleh server."
+    },
+    {
+      "name": "PPL-19 Barang Terpopuler",
+      "description": "Daftar 5 barang terlaris untuk dashboard Penjual, dihitung dari pesanan berstatus `Sudah Selesai`."
+    },
     {
       "name": "PPL-20 Daftar Barang Jarang Dibeli",
       "description": "Endpoint analitik dan evaluasi stok produk penjual berdasarkan skor total unit penjualan terendah (Issue #22 / PPL-20)."
     }
   ],
   "paths": {
+    "/warung/whatsapp": {
+      "get": {
+        "tags": [
+          "Warung"
+        ],
+        "summary": "Ambil tautan WhatsApp warung",
+        "description": "Endpoint publik untuk mengambil nomor dan tautan WhatsApp warung. Jika `pesan` tidak diberikan, sistem menggunakan template pesan default.",
+        "parameters": [
+          {
+            "name": "pesan",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "Halo, saya ingin bertanya tentang produk."
+            },
+            "description": "Teks yang akan diisi pada percakapan WhatsApp."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tautan WhatsApp warung berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Tautan WhatsApp warung berhasil diambil"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "no_whatsapp_warung": {
+                          "type": "string",
+                          "example": "081234567890"
+                        },
+                        "no_whatsapp_formatted": {
+                          "type": "string",
+                          "example": "6281234567890"
+                        },
+                        "status_buka": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "template_pesan": {
+                          "type": "string",
+                          "example": "Halo Admin Toko Rejeki Moro, saya ingin bertanya mengenai produk/pesanan di web."
+                        },
+                        "wa_url": {
+                          "type": "string",
+                          "format": "uri",
+                          "example": "https://wa.me/6281234567890?text=Halo%20Admin%20Toko%20Rejeki%20Moro%2C%20saya%20ingin%20bertanya%20mengenai%20produk%2Fpesanan%20di%20web."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "OK",
+                  "code": 200,
+                  "message": "Tautan WhatsApp warung berhasil diambil",
+                  "data": {
+                    "no_whatsapp_warung": "081234567890",
+                    "no_whatsapp_formatted": "6281234567890",
+                    "status_buka": true,
+                    "template_pesan": "Halo Admin Toko Rejeki Moro, saya ingin bertanya mengenai produk/pesanan di web.",
+                    "wa_url": "https://wa.me/6281234567890?text=Halo%20Admin%20Toko%20Rejeki%20Moro%2C%20saya%20ingin%20bertanya%20mengenai%20produk%2Fpesanan%20di%20web."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pengaturan atau nomor WhatsApp warung tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 404,
+                  "message": "Nomor WhatsApp warung belum tersedia",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/warung/update_whatsapp": {
+      "put": {
+        "tags": [
+          "Warung"
+        ],
+        "summary": "Perbarui nomor WhatsApp warung",
+        "description": "Memerlukan sesi login dengan role Penjual. Nomor dibersihkan menjadi digit saja dan harus memiliki panjang 10 sampai 15 digit.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "no_whatsapp_warung"
+                ],
+                "properties": {
+                  "no_whatsapp_warung": {
+                    "type": "string",
+                    "example": "081234567890",
+                    "description": "Nomor WhatsApp warung; dapat berisi spasi, tanda hubung, atau tanda plus."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nomor WhatsApp warung berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Nomor WhatsApp warung berhasil diperbarui"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "no_whatsapp_warung": {
+                          "type": "string",
+                          "example": "081234567890"
+                        },
+                        "no_whatsapp_formatted": {
+                          "type": "string",
+                          "example": "6281234567890"
+                        },
+                        "wa_url": {
+                          "type": "string",
+                          "format": "uri",
+                          "example": "https://wa.me/6281234567890?text=Halo%20Admin%20Toko%20Rejeki%20Moro%2C%20saya%20ingin%20bertanya%20mengenai%20produk%2Fpesanan%20di%20web."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "OK",
+                  "code": 200,
+                  "message": "Nomor WhatsApp warung berhasil diperbarui",
+                  "data": {
+                    "no_whatsapp_warung": "081234567890",
+                    "no_whatsapp_formatted": "6281234567890",
+                    "wa_url": "https://wa.me/6281234567890?text=Halo%20Admin%20Toko%20Rejeki%20Moro%2C%20saya%20ingin%20bertanya%20mengenai%20produk%2Fpesanan%20di%20web."
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nomor tidak diisi atau panjang digit tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 400,
+                  "message": "Nomor WhatsApp harus terdiri dari 10 sampai 15 digit",
+                  "data": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesi login tidak aktif",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 401,
+                  "message": "Anda belum login. Akses ditolak.",
+                  "data": null
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role bukan Penjual",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 403,
+                  "message": "Akses ditolak. Fitur ini khusus untuk Penjual",
+                  "data": null
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pengaturan warung tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": "error",
+                  "code": 404,
+                  "message": "Pengaturan warung tidak ditemukan",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/barang/daftar": {
       "get": {
         "tags": [
@@ -1987,7 +2247,166 @@
           }
         }
       }
+    },
+    "/warung/status": {
+      "get": {
+        "tags": ["PPL-08 Status Buka/Tutup Warung"],
+        "summary": "Ambil status & pengaturan warung",
+        "description": "Endpoint publik (tanpa login) untuk Pembeli maupun Penjual. `status_buka` bertipe boolean (`true` = buka, `false` = tutup).",
+        "responses": {
+          "200": {
+            "description": "Status warung berhasil diambil",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "OK",
+                  "code": 200,
+                  "message": "Status warung berhasil diambil",
+                  "data": {
+                    "id_pengaturan_warung": 1,
+                    "status_buka": true,
+                    "no_whatsapp_warung": "081234567890",
+                    "lokasi_asal_id": 31517,
+                    "lokasi_asal_nama": "Kabupaten Sleman"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Baris pengaturan warung belum ada di database",
+            "content": {
+              "application/json": {
+                "example": { "status": "error", "code": 404, "message": "Pengaturan warung belum tersedia", "data": null }
+              }
+            }
+          },
+          "500": { "description": "Kesalahan server saat membaca database" }
+        }
+      }
+    },
+"/warung/update_status": {
+  "post": {
+    "tags": ["PPL-08 Status Buka/Tutup Warung"],
+    "summary": "Ubah status buka/tutup warung",
+    "description": "Memerlukan sesi PHP aktif dengan role **Penjual**. `status_buka` wajib boolean sungguhan (`true`/`false`); string `\"false\"` atau angka `0` ditolak. Nilai `false` adalah input yang sah (menutup warung). Saat warung tutup, `POST /pesanan/create` dan `POST /keranjang/tambah` mengembalikan 400; pembayaran, pengelolaan pesanan yang sudah masuk, dan katalog tetap berjalan.",
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": ["status_buka"],
+            "properties": {
+              "status_buka": { "type": "boolean", "example": false, "description": "true = buka warung, false = tutup warung" }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Status warung berhasil diubah",
+        "content": {
+          "application/json": {
+            "example": { "status": "OK", "code": 200, "message": "Warung berhasil ditutup", "data": { "status_buka": false } }
+          }
+        }
+      },
+      "400": {
+        "description": "Parameter status_buka kosong atau bukan boolean",
+        "content": {
+          "application/json": {
+            "example": { "status": "error", "code": 400, "message": "Parameter status_buka wajib diisi", "data": null }
+          }
+        }
+      },
+      "401": {
+        "description": "Belum login",
+        "content": {
+          "application/json": {
+            "example": { "status": "error", "code": 401, "message": "Anda belum login. Akses ditolak.", "data": null }
+          }
+        }
+      },
+      "403": {
+        "description": "Bukan Penjual",
+        "content": {
+          "application/json": {
+            "example": { "status": "error", "code": 403, "message": "Akses ditolak. Fitur ini khusus untuk Penjual", "data": null }
+          }
+        }
+      },
+      "404": { "description": "Baris pengaturan warung belum ada di database" },
+      "500": { "description": "Kesalahan server saat menyimpan" }
     }
+  }
+},
+  "/laporan/terpopuler": {
+    "get": {
+      "tags": ["PPL-19 Barang Terpopuler"],
+      "summary": "Daftar 5 barang terpopuler",
+      "description": "Khusus **Penjual** (wajib sesi login aktif). Menjumlahkan `jumlah_beli` per barang dari pesanan berstatus `Sudah Selesai`, diurutkan dari yang terbanyak, maksimal 5 data. Pesanan `Masuk Antrean`, `Sedang Diproses`, dan `Dibatalkan` tidak dihitung. Barang yang sudah dihapus dari katalog (`status_aktif = 0`) tidak ditampilkan. Jika total sama, diurutkan berdasarkan nama barang. Dihitung langsung dari data transaksi setiap kali dipanggil, jadi otomatis berubah saat status pesanan berubah. Jika belum ada pesanan selesai, `data` berupa array kosong.",
+      "responses": {
+        "200": {
+          "description": "Daftar barang terpopuler berhasil diambil",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "example": "OK" },
+                  "code": { "type": "integer", "example": 200 },
+                  "message": { "type": "string", "example": "Daftar barang terpopuler berhasil diambil" },
+                  "data": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "peringkat": { "type": "integer", "example": 1 },
+                        "id_barang": { "type": "integer", "example": 101 },
+                        "nama_barang": { "type": "string", "example": "Indomie Goreng" },
+                        "foto_barang": { "type": "string", "example": "indomie.jpg" },
+                        "stok": { "type": "integer", "example": 40 },
+                        "total_terjual": { "type": "integer", "example": 15 }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "status": "OK",
+                "code": 200,
+                "message": "Daftar barang terpopuler berhasil diambil",
+                "data": [
+                  { "peringkat": 1, "id_barang": 101, "nama_barang": "Indomie Goreng", "foto_barang": "indomie.jpg", "stok": 40, "total_terjual": 15 },
+                  { "peringkat": 2, "id_barang": 103, "nama_barang": "Beras 5 Kg", "foto_barang": "beras.jpg", "stok": 20, "total_terjual": 8 }
+                ]
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Belum login",
+          "content": {
+            "application/json": {
+              "example": { "status": "error", "code": 401, "message": "Anda belum login. Akses ditolak.", "data": null }
+            }
+          }
+        },
+        "403": {
+          "description": "Bukan Penjual",
+          "content": {
+            "application/json": {
+              "example": { "status": "error", "code": 403, "message": "Akses ditolak. Fitur ini khusus untuk Penjual", "data": null }
+            }
+          }
+        },
+        "500": { "description": "Kesalahan server saat mengambil data" }
+      }
+    }
+  }
   },
   "components": {
     "schemas": {

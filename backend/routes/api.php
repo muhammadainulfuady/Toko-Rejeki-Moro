@@ -78,4 +78,19 @@ $router->post('/app/v1/pembayaran/checkout', 'pembayaran/checkout.php');
 $router->get('/app/v1/pembayaran/status',   'pembayaran/status.php');
 $router->post('/app/v1/pembayaran/webhook',  'pembayaran/webhook.php');
 
+// ==========================================
+// PPL-18: Komunikasi via WhatsApp
+// ==========================================
+$router->get('/app/v1/warung/whatsapp', 'warung/whatsapp.php');
+$router->put('/app/v1/warung/update_whatsapp', 'warung/update_whatsapp.php');
+// PPL-08: Status Buka / Tutup Warung
+// ==========================================
+$router->get('/app/v1/warung/status',         'warung/status.php');
+$router->post('/app/v1/warung/update_status', 'warung/updateStatus.php');
+
+// ==========================================
+// PPL-19: Daftar 5 Barang Terpopuler (Dashboard Penjual)
+// ==========================================
+$router->get('/app/v1/laporan/terpopuler', 'laporan/terpopuler.php');
+
 return $router;

@@ -260,3 +260,24 @@ export function XIcon(props) {
     </svg>
   )
 }
+
+export function LockIcon(props) {
+  return (
+    <svg {...base} width={22} height={22} {...props}>
+      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  )
+}
+
+export function ShoppingBagIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+      <path d="M3 6h18" />
+      <path d="M16 10a4 4 0 0 1-8 0" />
+    </svg>
+  )
+}
+
+

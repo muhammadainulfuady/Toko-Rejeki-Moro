@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import "../styles/layout.css";
 import "../styles/PesananSaya.css";
+import WhatsAppButton from "../components/WhatsAppButton";
 
 export default function PesananSaya() {
   const navigate = useNavigate();
@@ -25,6 +26,8 @@ export default function PesananSaya() {
       minimumFractionDigits: 0,
     }).format(angka || 0);
   };
+
+  const canceledOrders = dataPesanan.filter((p) => p.status_pesanan === "Dibatalkan");
 
   useEffect(() => {
     const fetchRiwayatPesanan = async () => {
@@ -65,6 +68,25 @@ export default function PesananSaya() {
             <p className="pesanan-saya-subtitle">Pantau pesananmu sampai tahap mana.</p>
           </div>
 
+          {/* Pemberitahuan Pesanan Dibatalkan oleh Warung */}
+          {canceledOrders.length > 0 && (
+            <div className="pesanan-batal-notif-box">
+              <div className="pesanan-batal-notif-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 9V13M12 17H12.01M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="#a81f1f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <div className="pesanan-batal-notif-content">
+                <div className="pesanan-batal-notif-title">Pemberitahuan Pesanan Dibatalkan</div>
+                {canceledOrders.map((o) => (
+                  <div key={o.id_pesanan} className="pesanan-batal-notif-item">
+                    Pesanan #{o.id_pesanan} telah dibatalkan oleh pihak warung. Pesanan tidak jadi diproses.
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {isLoading ? (
             <div style={{ textAlign: "center", padding: "40px 0", color: "#6b4a3a", width: "100%" }}>
               Memuat daftar pesanan...
@@ -96,6 +118,11 @@ export default function PesananSaya() {
                       <div className="pesanan-date">
                         {item.waktu_pesan || "Tanggal tidak tersedia"} · {qty} barang
                       </div>
+                      {item.status_pesanan === "Dibatalkan" && (
+                        <div className="pesanan-batal-indicator">
+                          ⚠️ Pesanan dibatalkan oleh warung
+                        </div>
+                      )}
                     </div>
 
                     {/* Harga */}
@@ -128,7 +155,7 @@ export default function PesananSaya() {
 
         </div>
       </div>
-
+      <WhatsAppButton pesan="Halo Admin Toko Rejeki Moro, saya mau tanya soal pesanan saya." />
       <Footer />
     </>
   );

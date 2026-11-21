@@ -336,6 +336,14 @@ label.checkout-option {
   width: 100%;
 }
 
+.checkout-button--closed,
+.checkout-button--closed:disabled {
+  background-color: #d6deda !important;
+  color: #6b7280 !important;
+  cursor: not-allowed !important;
+  border: none !important;
+}
+
 .checkout-summary__back,
 .payment-success__continue {
   display: block;

@@ -19,6 +19,7 @@ export default function Navbar({
     location.pathname.startsWith("/tambah-barang") ||
     location.pathname.startsWith("/kelola-stok") ||
     location.pathname.startsWith("/kelola-pesanan") ||
+    location.pathname.startsWith("/dashboard") ||
     location.pathname.startsWith("/admin");
   const isSeller = session?.role === "penjual" || isSellerPage;
 
@@ -50,33 +51,33 @@ export default function Navbar({
             Beranda
           </NavLink>  
 
-          <a className="navbar__link" href="/#daftar-barang">
-            Daftar Barang
-          </a>
-
           {!isSeller && (
-            <NavLink to="/pesanan-saya" className={linkClass}>
-              Pesanan Saya
-            </NavLink>
+            <>
+              <a className="navbar__link" href="/#daftar-barang">
+                Daftar Barang
+              </a>
+              <NavLink to="/pesanan-saya" className={linkClass}>
+                Pesanan Saya
+              </NavLink>
+            </>
           )}
-          
 
           {isSeller && (
             <>
               <NavLink to="/dashboard" className={linkClass}>
                 Dashboard
               </NavLink>
+              <NavLink to="/kelola-pesanan" className={linkClass}>
+                Pesanan
+              </NavLink>
               <NavLink to="/admin" className={linkClass}>
-                Kelola Barang
+                Daftar Barang
               </NavLink>
               <NavLink to="/kelola-stok" className={linkClass}>
                 Kelola Stok
               </NavLink>
               <NavLink to="/tambah-barang" className={linkClass}>
                 Tambah Barang
-              </NavLink>
-              <NavLink to="/kelola-pesanan" className={linkClass}>
-                Pesanan
               </NavLink>
             </>
           )}
