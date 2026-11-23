@@ -8,9 +8,5 @@ WORKDIR /app
 # Salin source code backend ke dalam container
 COPY . /app
 
-# Port default jika dijalankan lokal, Railway akan meng-override dengan $PORT
-ENV PORT=8000
-EXPOSE 8000
-
-# Jalankan server PHP built-in yang membaca file index.php dan melayani static uploads
-CMD ["sh", "-c", "php -S 0.0.0.0:${PORT:-8000} index.php"]
+# Jalankan server PHP built-in pada port dinamis $PORT dari Railway
+CMD ["sh", "-c", "php -S 0.0.0.0:${PORT} index.php"]

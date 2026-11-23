@@ -33,11 +33,23 @@ function loadEnv($envPath) {
 // Load backend/.env
 loadEnv(__DIR__ . '/../.env');
 
-$dbHost = getenv('DB_HOST') ?: '127.0.0.1';
-$dbPort = getenv('DB_PORT') ?: '3306';
-$dbName = getenv('DB_NAME') ?: 'tokorejekimoro';
-$dbUser = getenv('DB_USER') ?: 'root';
-$dbPass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
+$dbHost = getenv('DB_HOST') ?: (getenv('MYSQLHOST') ?: '127.0.0.1');
+$dbPort = getenv('DB_PORT') ?: (getenv('MYSQLPORT') ?: '3306');
+$dbName = getenv('DB_NAME') ?: (getenv('MYSQLDATABASE') ?: 'tokorejekimoro');
+$dbUser = getenv('DB_USER') ?: (getenv('MYSQLUSER') ?: 'root');
+$dbPass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : (getenv('MYSQLPASSWORD') !== false ? getenv('MYSQLPASSWORD') : '');
+
+// Dukung koneksi via URL tunggal Railway (MYSQL_PRIVATE_URL / MYSQL_URL / DATABASE_URL)
+if ($dbUrl = (getenv('MYSQL_PRIVATE_URL') ?: (getenv('MYSQL_URL') ?: getenv('DATABASE_URL')))) {
+    $parts = parse_url($dbUrl);
+    if ($parts) {
+        $dbHost = $parts['host'] ?? $dbHost;
+        $dbPort = $parts['port'] ?? $dbPort;
+        $dbUser = $parts['user'] ?? $dbUser;
+        $dbPass = $parts['pass'] ?? $dbPass;
+        $dbName = ltrim($parts['path'] ?? '', '/') ?: $dbName;
+    }
+}
 
 try {
     $dsn = "mysql:host={$dbHost};port={$dbPort};dbname={$dbName};charset=utf8mb4";
