@@ -28,6 +28,7 @@ export default function PesananSaya() {
   };
 
   const canceledOrders = dataPesanan.filter((p) => p.status_pesanan === "Dibatalkan");
+  const latestCanceledOrder = canceledOrders.length > 0 ? canceledOrders[0] : null;
 
   useEffect(() => {
     const fetchRiwayatPesanan = async () => {
@@ -69,7 +70,7 @@ export default function PesananSaya() {
           </div>
 
           {/* Pemberitahuan Pesanan Dibatalkan oleh Warung */}
-          {canceledOrders.length > 0 && (
+          {latestCanceledOrder && (
             <div className="pesanan-batal-notif-box">
               <div className="pesanan-batal-notif-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -78,11 +79,9 @@ export default function PesananSaya() {
               </div>
               <div className="pesanan-batal-notif-content">
                 <div className="pesanan-batal-notif-title">Pemberitahuan Pesanan Dibatalkan</div>
-                {canceledOrders.map((o) => (
-                  <div key={o.id_pesanan} className="pesanan-batal-notif-item">
-                    Pesanan #{o.id_pesanan} telah dibatalkan oleh pihak warung. Pesanan tidak jadi diproses.
-                  </div>
-                ))}
+                <div className="pesanan-batal-notif-item">
+                  Pesanan #{latestCanceledOrder.id_pesanan} telah dibatalkan oleh pihak warung. Pesanan tidak jadi diproses.
+                </div>
               </div>
             </div>
           )}
@@ -120,7 +119,7 @@ export default function PesananSaya() {
                       </div>
                       {item.status_pesanan === "Dibatalkan" && (
                         <div className="pesanan-batal-indicator">
-                          ⚠️ Pesanan dibatalkan oleh warung
+                          Pesanan dibatalkan oleh warung
                         </div>
                       )}
                     </div>
