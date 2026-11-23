@@ -12,6 +12,18 @@
  * }
  */
 
+// Konfigurasi Cookie Sesi Lintas Domain (Cross-Origin Vercel <-> Railway)
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 86400 * 7,
+        'path' => '/',
+        'domain' => '',
+        'secure' => true,
+        'httponly' => true,
+        'samesite' => 'None',
+    ]);
+}
+
 // Izinkan CORS untuk Swagger UI & Frontend Vercel
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '*';
 header("Access-Control-Allow-Origin: {$origin}");
