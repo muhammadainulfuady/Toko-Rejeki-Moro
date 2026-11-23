@@ -1,4 +1,5 @@
 import { BasketIcon, TruckIcon, QrIcon } from './icons.jsx'
+import { Link } from "react-router-dom";
 import '../styles/beranda.css'
 
 const FEATURES = [
@@ -13,7 +14,7 @@ export default function HeroSection() {
       <div>
         <h1 className="hero__title">Belanja Sembako &amp; Kebutuhan Harian Jadi Lebih Praktis</h1>
         <p className="hero__text">Pilih barang, masukkan ke keranjang, lalu pesan dari rumah.</p>
-        <a className="cta" href="#daftar-barang">Lihat Daftar Barang</a>
+        <Link className="cta" to="/daftar-barang">Lihat Daftar Barang</Link>
       </div>
 
       <ul className="hero__features">

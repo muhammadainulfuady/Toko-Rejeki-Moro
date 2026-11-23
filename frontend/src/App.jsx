@@ -78,7 +78,7 @@ export default function App() {
         }
       />
       <Route
-        path="/admin"
+        path="/daftar-barang"
         element={
           <ProtectedRoute roles={['penjual']}>
             <Admin />

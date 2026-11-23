@@ -21,7 +21,7 @@ export default function Navbar({
     location.pathname.startsWith("/kelola-stok") ||
     location.pathname.startsWith("/kelola-pesanan") ||
     location.pathname.startsWith("/dashboard") ||
-    location.pathname.startsWith("/admin");
+    location.pathname.startsWith("/daftar-barang");
   const isSeller = session?.role === "penjual" || isSellerPage;
 
   const shouldShowSearch =
@@ -75,7 +75,7 @@ export default function Navbar({
               <NavLink to="/kelola-pesanan" className={linkClass}>
                 Pesanan
               </NavLink>
-              <NavLink to="/admin" className={linkClass}>
+              <NavLink to="/daftar-barang" className={linkClass}>
                 Daftar Barang
               </NavLink>
               <NavLink to="/kelola-stok" className={linkClass}>
