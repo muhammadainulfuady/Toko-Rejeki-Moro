@@ -104,7 +104,13 @@ export default function Navbar({
               type="button"
               className="icon-btn"
               aria-label={`Keranjang, ${cartCount} barang`}
-              onClick={() => navigate("/keranjang")}
+              onClick={() => {
+                if (!session) {
+                  navigate("/login");
+                } else {
+                  navigate("/keranjang");
+                }
+              }}
             >
               <CartIcon />
               {cartCount > 0 && (
@@ -112,13 +118,30 @@ export default function Navbar({
               )}
             </button>
           )}
-          <span className="navbar__user">{displayName}</span>
-          <span className="avatar">
-            <UserIcon />
-          </span>
-          <button type="button" className="outline-btn" onClick={handleLogout}>
-            Keluar
-          </button>
+
+          {session ? (
+            <>
+              <span className="navbar__user">{displayName}</span>
+              <span className="avatar">
+                <UserIcon />
+              </span>
+              <button
+                type="button"
+                className="outline-btn"
+                onClick={handleLogout}
+              >
+                Keluar
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="outline-btn"
+              onClick={() => navigate("/login")}
+            >
+              Masuk
+            </button>
+          )}
         </div>
       </div>
     </header>

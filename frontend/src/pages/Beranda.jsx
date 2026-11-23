@@ -43,6 +43,7 @@ export default function Beranda() {
   const navigate = useNavigate() // BARU
   const session = getSession()
   const isSeller = session?.role === 'penjual'
+  const isLoggedIn = Boolean(session)
   const [isOpen] = useWarungStatus()
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false) // BARU
@@ -71,7 +72,15 @@ export default function Beranda() {
         if (active) setLoading(false)
       })
 
-    if (!isSeller) {
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+
+    if (isLoggedIn && !isSeller) {
       getCart()
         .then((cartData) => {
           if (active) setCart(cartData)
@@ -84,7 +93,7 @@ export default function Beranda() {
     return () => {
       active = false
     }
-  }, [isSeller])
+  }, [isLoggedIn, isSeller])
 
   const keyword = search.trim().toLowerCase()
   const visible = products.filter(
@@ -96,6 +105,10 @@ export default function Beranda() {
   const cartCount = getCartCount(cart)
 
   async function addToCart(product) {
+    if (!session) {
+      navigate('/login')
+      return
+    }
     if (!product || product.stok <= 0) return
     setAddingProductId(product.id)
     setCartActionError('')
@@ -114,6 +127,7 @@ export default function Beranda() {
   function interceptLogoutClick(e) {
     const btn = e.target.closest('.navbar__actions .outline-btn')
     if (!btn) return
+    if (!session) return
     e.preventDefault()
     e.stopPropagation()
     setShowLogoutConfirm(true)

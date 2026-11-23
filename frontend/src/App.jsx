@@ -52,14 +52,7 @@ export default function App() {
           </GuestRoute>
         }
       />
-      <Route
-        path="/"
-        element={
-          <ProtectedRoute>
-            <Beranda />
-          </ProtectedRoute>
-        }
-      />
+      <Route path="/" element={<Beranda />} />
       <Route
         path="/keranjang"
         element={
