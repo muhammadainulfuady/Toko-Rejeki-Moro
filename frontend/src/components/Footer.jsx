@@ -1,7 +1,9 @@
 import '../styles/layout.css'
 
-// Teks dalam [KURUNG SIKU] masih placeholder dari desain.
-// Ganti dengan data warung yang asli.
+
+const JAM_BUKA = 'Setiap hari, 07.00 - 22.00 WIB' // contoh, ganti
+const ALAMAT_TOKO = 'Telang Timur, Telang, Kec. Kamal, Kabupaten Bangkalan, Jawa Timur 69162' // contoh, ganti
+
 export default function Footer() {
   return (
     <footer className="footer">
@@ -13,12 +15,11 @@ export default function Footer() {
           </div>
           <div>
             <h4>Jam buka</h4>
-            <p>[JAM BUKA]</p>
+            <p>{JAM_BUKA}</p>
           </div>
           <div>
-            <h4>Kontak</h4>
-            <p>[ALAMAT TOKO]</p>
-            <p>WhatsApp: [NOMOR WA WARUNG]</p>
+            <h4>Alamat Toko</h4>
+            <p>{ALAMAT_TOKO}</p>
           </div>
         </div>
         <p className="footer__copy">&copy; 2026 Toko Rejeki Moro</p>

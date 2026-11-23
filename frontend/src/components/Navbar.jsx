@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { getSession, logout } from "../services/auth.js";
 import { CartIcon, UserIcon } from "./icons.jsx";
@@ -28,6 +29,13 @@ export default function Navbar({
       ? showSearch
       : location.pathname === "/" && !isSellerPage;
 
+  // geser menu otomatis supaya menu yang sedang aktif selalu kelihatan
+  useEffect(() => {
+    document
+      .querySelector(".navbar__link--active")
+      ?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [location.pathname]);
+
   async function handleLogout() {
     await logout();
     navigate("/login");
@@ -53,9 +61,6 @@ export default function Navbar({
 
           {!isSeller && (
             <>
-              <a className="navbar__link" href="/#daftar-barang">
-                Daftar Barang
-              </a>
               <NavLink to="/pesanan-saya" className={linkClass}>
                 Pesanan Saya
               </NavLink>

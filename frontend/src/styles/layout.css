@@ -54,6 +54,29 @@ html {
   display: flex;
   align-items: center;
   gap: 8px;
+  /* menu yang mengalah: mengecil dan bisa digeser kalau ruangnya kurang */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: -6px;
+  scrollbar-width: thin;
+  scrollbar-color: #d9b8a8 transparent;
+}
+
+.navbar__links::-webkit-scrollbar {
+  height: 6px;
+}
+
+.navbar__links::-webkit-scrollbar-thumb {
+  background: #d9b8a8;
+  border-radius: 999px;
+}
+
+/* logo dan tombol akun jangan sampai mengecil / terpotong */
+.navbar__brand,
+.navbar__actions {
+  flex: none;
 }
 
 .navbar__link {
@@ -76,8 +99,8 @@ html {
 }
 
 .navbar__search {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 240px;
+  min-width: 200px;
 }
 
 .navbar__search input {
