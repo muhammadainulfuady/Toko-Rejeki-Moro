@@ -1,9 +1,13 @@
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    tailwindcss(),
+  ],
   server: {
     // Teruskan request API ke backend PHP (php -S localhost:8000 index.php).
     // Dengan proxy, frontend dan backend terlihat satu alamat, jadi cookie

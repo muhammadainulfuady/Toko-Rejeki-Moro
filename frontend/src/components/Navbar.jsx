@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { getSession, logout } from "../services/auth.js";
 import { CartIcon, UserIcon } from "./icons.jsx";
-import "../styles/layout.css";
 
 export default function Navbar({
   search = "",
@@ -20,7 +19,6 @@ export default function Navbar({
     location.pathname.startsWith("/tambah-barang") ||
     location.pathname.startsWith("/kelola-stok") ||
     location.pathname.startsWith("/kelola-pesanan") ||
-    location.pathname.startsWith("/dashboard") ||
     location.pathname.startsWith("/daftar-barang");
   const isSeller = session?.role === "penjual" || isSellerPage;
 
@@ -29,10 +27,9 @@ export default function Navbar({
       ? showSearch
       : location.pathname === "/" && !isSellerPage;
 
-  // geser menu otomatis supaya menu yang sedang aktif selalu kelihatan
   useEffect(() => {
     document
-      .querySelector(".navbar__link--active")
+      .querySelector(".nav-link-active")
       ?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }, [location.pathname]);
 
@@ -42,29 +39,31 @@ export default function Navbar({
   }
 
   const linkClass = ({ isActive }) =>
-    "navbar__link" + (isActive ? " navbar__link--active" : "");
+    `px-4 py-2.5 rounded-lg font-semibold whitespace-nowrap text-sm md:text-base transition-colors ${
+      isActive
+        ? "bg-red text-white nav-link-active"
+        : "text-ink hover:bg-[#faf1ec]"
+    }`;
 
   const displayName = session?.nama || (isSeller ? "Penjual" : "Tamu");
-  const innerClass = containerClass || "container";
+  const innerClass = containerClass || "w-full max-w-[1200px] mx-auto px-6";
 
   return (
-    <header className="navbar">
-      <div className={`navbar__inner ${innerClass}`}>
-        <Link to="/" className="navbar__brand">
-          <img src="/logo.png" alt="Toko Rejeki Moro" />
+    <header className="sticky top-0 z-50 bg-white border-b border-line">
+      <div className={`flex flex-wrap lg:flex-nowrap items-center gap-3 sm:gap-5 min-h-[72px] py-3 lg:py-0 ${innerClass}`}>
+        <Link to="/" className="shrink-0 flex items-center">
+          <img src="/logo.png" alt="Toko Rejeki Moro" className="block h-[44px] sm:h-[52px] w-auto" />
         </Link>
 
-        <nav className="navbar__links" aria-label="Menu utama">
+        <nav className="order-3 lg:order-2 flex items-center gap-2 overflow-x-auto min-w-0 max-w-full pb-1 lg:pb-0" aria-label="Menu utama">
           <NavLink to="/" end className={linkClass}>
             Beranda
           </NavLink>  
 
           {!isSeller && (
-            <>
-              <NavLink to="/pesanan-saya" className={linkClass}>
-                Pesanan Saya
-              </NavLink>
-            </>
+            <NavLink to="/pesanan-saya" className={linkClass}>
+              Pesanan Saya
+            </NavLink>
           )}
 
           {isSeller && (
@@ -89,25 +88,25 @@ export default function Navbar({
         </nav>
 
         {shouldShowSearch && (
-          <div className="navbar__search">
+          <div className="order-4 lg:order-3 w-full lg:w-auto flex-1 basis-[200px] lg:basis-[240px] min-w-[200px]">
             <input
               type="search"
               placeholder="Cari barang..."
               aria-label="Cari barang"
               value={search}
               onChange={(e) => onSearchChange?.(e.target.value)}
+              className="w-full h-11 px-4 border border-[#ddd] rounded-lg bg-white text-[#111] focus:outline-red"
             />
           </div>
         )}
 
         <div
-          className="navbar__actions"
-          style={{ marginLeft: shouldShowSearch ? undefined : "auto" }}
+          className={`order-2 lg:order-4 flex items-center gap-3 ${shouldShowSearch ? "ml-auto lg:ml-0" : "ml-auto"}`}
         >
           {!isSeller && (
             <button
               type="button"
-              className="icon-btn"
+              className="relative w-11 h-11 grid place-items-center border border-[#ddd] rounded-lg bg-white text-ink hover:bg-[#faf1ec] cursor-pointer focus-visible:outline-2 focus-visible:outline-red"
               aria-label={`Keranjang, ${cartCount} barang`}
               onClick={() => {
                 if (!session) {
@@ -119,20 +118,24 @@ export default function Navbar({
             >
               <CartIcon />
               {cartCount > 0 && (
-                <span className="icon-btn__badge">{cartCount}</span>
+                <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1.5 grid place-items-center rounded-full bg-red text-white text-[0.7rem] font-bold">
+                  {cartCount}
+                </span>
               )}
             </button>
           )}
 
           {session ? (
             <>
-              <span className="navbar__user">{displayName}</span>
-              <span className="avatar">
+              <span className="hidden md:inline font-semibold whitespace-nowrap text-ink text-sm sm:text-base">
+                {displayName}
+              </span>
+              <span className="w-10 h-10 grid place-items-center rounded-full bg-red text-white shrink-0">
                 <UserIcon />
               </span>
               <button
                 type="button"
-                className="outline-btn"
+                className="h-10 px-3.5 border border-[#ddd] rounded-lg bg-white text-ink font-semibold text-sm hover:bg-[#faf1ec] cursor-pointer focus-visible:outline-2 focus-visible:outline-red"
                 onClick={handleLogout}
               >
                 Keluar
@@ -141,7 +144,7 @@ export default function Navbar({
           ) : (
             <button
               type="button"
-              className="outline-btn"
+              className="h-10 px-4 border border-[#ddd] rounded-lg bg-white text-ink font-semibold text-sm hover:bg-[#faf1ec] cursor-pointer focus-visible:outline-2 focus-visible:outline-red"
               onClick={() => navigate("/login")}
             >
               Masuk

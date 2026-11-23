@@ -3,8 +3,6 @@ import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
 import { api } from '../services/api.js'
 import { SearchIcon, PhotoPlaceholderIcon, CheckIcon } from '../components/icons.jsx'
-import '../styles/layout.css'
-import '../styles/kelolaStok.css'
 import { fotoUrl } from '../services/foto.js'
 
 export default function KelolaStok() {
@@ -124,29 +122,29 @@ export default function KelolaStok() {
   }
 
   return (
-    <div className="kelola-stok-page">
+    <div className="min-h-screen flex flex-col bg-cream/30">
       <Navbar showSearch={false} />
 
-      <main className="kelola-stok-container">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
         {/* Outer Card Wrapper */}
-        <div className="kelola-stok-outer-card">
-          <div className="kelola-stok-header">
-            <h1 className="kelola-stok-title">Kelola Stok</h1>
-            <p className="kelola-stok-desc">
+        <div className="bg-[#fcf7f3] border border-[#f0dccf] rounded-3xl p-5 sm:p-8 shadow-xs">
+          <div className="mb-6">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#3b1a0f] tracking-tight">Kelola Stok</h1>
+            <p className="text-sm sm:text-base text-gray-500 mt-1">
               Lihat stok barang dan tambah stok saat barang baru masuk.
             </p>
           </div>
 
           {/* Success Banner */}
           {bannerNotice && (
-            <div className="stok-success-banner">
-              <div className="stok-success-banner__text">
-                <CheckIcon />
+            <div className="mb-6 flex items-center justify-between gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 text-sm font-medium animate-in fade-in">
+              <div className="flex items-center gap-2.5">
+                <span className="text-emerald-600"><CheckIcon /></span>
                 <span>{bannerNotice}</span>
               </div>
               <button
                 type="button"
-                className="stok-success-banner__close"
+                className="text-emerald-600 hover:text-emerald-900 text-lg font-bold cursor-pointer"
                 onClick={() => setBannerNotice(null)}
                 aria-label="Tutup notifikasi"
               >
@@ -156,14 +154,14 @@ export default function KelolaStok() {
           )}
 
           {/* Search & Category Filter */}
-          <div className="stok-filter-bar">
-            <div className="stok-search-box">
-              <span className="stok-search-box__icon">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
+            <div className="relative flex-1">
+              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
                 <SearchIcon />
               </span>
               <input
                 type="text"
-                className="stok-search-box__input"
+                className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#f0dccf] rounded-xl text-sm text-[#3b1a0f] placeholder-gray-400 focus:outline-none focus:border-warung-brown transition shadow-xs"
                 placeholder="Cari nama barang..."
                 value={search}
                 onChange={(e) => {
@@ -174,7 +172,7 @@ export default function KelolaStok() {
             </div>
 
             <select
-              className="stok-category-select"
+              className="px-4 py-2.5 bg-white border border-[#f0dccf] rounded-xl text-sm font-medium text-[#3b1a0f] focus:outline-none focus:border-warung-brown transition cursor-pointer shadow-xs"
               value={selectedKategori}
               onChange={(e) => {
                 setSelectedKategori(e.target.value)
@@ -191,28 +189,28 @@ export default function KelolaStok() {
           </div>
 
           {/* White Table Card */}
-          <div className="stok-table-card">
-            <div className="stok-table-responsive">
-              <table className="stok-table">
-                <thead>
+          <div className="bg-white border border-[#f0dccf] rounded-2xl shadow-xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm border-collapse">
+                <thead className="bg-[#faf3ed] border-b border-[#f0dccf] text-xs font-bold text-warung-brown uppercase tracking-wider">
                   <tr>
-                    <th>Barang</th>
-                    <th>Kategori</th>
-                    <th>Stok</th>
-                    <th>Status</th>
-                    <th style={{ textAlign: 'center' }}>Aksi</th>
+                    <th className="py-3.5 px-4 sm:px-6">Barang</th>
+                    <th className="py-3.5 px-4 sm:px-6">Kategori</th>
+                    <th className="py-3.5 px-4 sm:px-6">Stok</th>
+                    <th className="py-3.5 px-4 sm:px-6">Status</th>
+                    <th className="py-3.5 px-4 sm:px-6 text-center">Aksi</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-[#f0dccf]/60 text-[#3b1a0f]">
                   {loading ? (
                     <tr>
-                      <td colSpan="5" style={{ textAlign: 'center', padding: '36px 0', color: '#7a5c45' }}>
+                      <td colSpan="5" className="text-center py-10 text-warung-brown font-medium">
                         Memuat data stok barang...
                       </td>
                     </tr>
                   ) : paginatedItems.length === 0 ? (
                     <tr>
-                      <td colSpan="5" style={{ textAlign: 'center', padding: '36px 0', color: '#7a5c45' }}>
+                      <td colSpan="5" className="text-center py-10 text-gray-500 font-medium">
                         Barang tidak ditemukan.
                       </td>
                     </tr>
@@ -221,64 +219,63 @@ export default function KelolaStok() {
                       const isAvailable = item.stok > 0
 
                       return (
-                        <tr key={item.id_barang}>
+                        <tr key={item.id_barang} className="hover:bg-[#fdfaf7] transition">
                           {/* Barang */}
-                          <td>
-                            <div className="stok-product-cell">
+                          <td className="py-3.5 px-4 sm:px-6">
+                            <div className="flex items-center gap-3">
                               {item.foto_barang ? (
                                 <img
                                   src={fotoUrl(item.foto_barang)}
                                   alt={item.nama_barang}
-                                  className="stok-product-thumb"
+                                  loading="lazy"
+                                  className="w-11 h-11 rounded-lg object-cover border border-[#f0dccf] shrink-0"
                                   onError={(e) => {
                                     e.target.style.display = 'none'
                                   }}
                                 />
                               ) : (
-                                <div className="stok-product-thumb-placeholder">
+                                <div className="w-11 h-11 rounded-lg bg-[#faf3ed] border border-[#f0dccf] flex items-center justify-center text-warung-brown/60 shrink-0">
                                   <PhotoPlaceholderIcon />
                                 </div>
                               )}
-                              <span className="stok-product-name">
+                              <span className="font-semibold text-[#3b1a0f] text-sm">
                                 {item.nama_barang}
                               </span>
                             </div>
                           </td>
 
                           {/* Kategori */}
-                          <td>
-                            <span className="stok-category-badge">
+                          <td className="py-3.5 px-4 sm:px-6">
+                            <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#f0dccf]/40 text-warung-brown text-xs font-semibold">
                               {item.nama_kategori || 'Sembako'}
                             </span>
                           </td>
 
                           {/* Stok */}
-                          <td>
-                            <span className="stok-quantity-text">
-                              {item.stok}pcs
-                            </span>
+                          <td className="py-3.5 px-4 sm:px-6 font-bold text-sm">
+                            {item.stok} pcs
                           </td>
 
                           {/* Status */}
-                          <td>
+                          <td className="py-3.5 px-4 sm:px-6">
                             {isAvailable ? (
-                              <span className="stok-status-pill stok-status-pill--available">
-                                <span className="stok-status-pill__dot" />
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                                 <span>Tersedia</span>
                               </span>
                             ) : (
-                              <span className="stok-status-pill stok-status-pill--empty">
-                                <span className="stok-status-pill__dot" />
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
+                                <span className="w-1.5 h-1.5 rounded-full bg-red-600" />
                                 <span>Stok Habis</span>
                               </span>
                             )}
                           </td>
 
                           {/* Aksi */}
-                          <td style={{ textAlign: 'center' }}>
+                          <td className="py-3.5 px-4 sm:px-6 text-center">
                             <button
                               type="button"
-                              className="btn-tambah-stok"
+                              className="px-3.5 py-1.5 bg-red hover:bg-primary text-white text-xs font-semibold rounded-lg transition shadow-xs cursor-pointer"
                               onClick={() => handleOpenModal(item)}
                             >
                               + Tambah Stok
@@ -293,28 +290,28 @@ export default function KelolaStok() {
             </div>
 
             {/* Pagination */}
-            <div className="stok-table-footer">
+            <div className="p-4 sm:px-6 bg-[#faf3ed]/50 border-t border-[#f0dccf] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-gray-500">
               <span>
                 Menampilkan {paginatedItems.length} dari {filteredItems.length} barang
               </span>
 
-              <div className="stok-pagination">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  className="stok-pagination__btn"
+                  className="px-3 py-1.5 rounded-lg border border-[#f0dccf] bg-white font-medium hover:bg-cream transition disabled:opacity-40 cursor-pointer"
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 >
                   Sebelumnya
                 </button>
 
-                <span className="stok-pagination__info">
+                <span className="px-2 font-medium">
                   Hal {currentPage} dari {totalPages}
                 </span>
 
                 <button
                   type="button"
-                  className="stok-pagination__btn"
+                  className="px-3 py-1.5 rounded-lg border border-[#f0dccf] bg-white font-medium hover:bg-cream transition disabled:opacity-40 cursor-pointer"
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 >
@@ -328,45 +325,45 @@ export default function KelolaStok() {
 
       {/* MODAL TAMBAH STOK (SECTION - TAMBAH STOK) */}
       {modalOpen && selectedItem && (
-        <div className="modal-stok-overlay" onClick={() => setModalOpen(false)}>
-          <div className="modal-stok-card" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-stok-header">
-              <h2 className="modal-stok-title">Tambah Stok</h2>
-              <p className="modal-stok-subtitle">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4" onClick={() => setModalOpen(false)}>
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#f0dccf] animate-in fade-in zoom-in-95" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-4">
+              <h2 className="text-xl font-bold text-[#3b1a0f]">Tambah Stok</h2>
+              <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                 Masukkan jumlah barang yang baru masuk.
               </p>
             </div>
 
-            <form onSubmit={handleSaveStock}>
+            <form onSubmit={handleSaveStock} className="space-y-4">
               {/* Product Chip */}
-              <div className="modal-stok-product-chip">
+              <div className="flex items-center gap-3 p-3 bg-[#faf3ed]/60 rounded-xl border border-[#f0dccf]">
                 {selectedItem.foto_barang ? (
                   <img
                     src={fotoUrl(selectedItem.foto_barang)}
                     alt={selectedItem.nama_barang}
-                    className="modal-stok-product-thumb"
+                    className="w-12 h-12 rounded-lg object-cover border border-[#f0dccf] shrink-0"
                   />
                 ) : (
-                  <div className="modal-stok-product-thumb" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div className="w-12 h-12 rounded-lg bg-[#faf3ed] border border-[#f0dccf] flex items-center justify-center text-warung-brown/60 shrink-0">
                     <PhotoPlaceholderIcon />
                   </div>
                 )}
-                <div className="modal-stok-product-meta">
-                  <span className="modal-stok-product-name">
+                <div>
+                  <span className="font-bold text-[#3b1a0f] text-sm block">
                     {selectedItem.nama_barang}
                   </span>
-                  <span className="modal-stok-product-current">
-                    Stok saat ini: {selectedItem.stok} pcs
+                  <span className="text-xs text-gray-500">
+                    Stok saat ini: <strong className="text-warung-brown font-semibold">{selectedItem.stok} pcs</strong>
                   </span>
                 </div>
               </div>
 
               {/* Jumlah Barang Masuk */}
-              <div className="modal-stok-field">
-                <label className="modal-stok-label">Jumlah barang masuk</label>
+              <div>
+                <label className="block text-xs font-bold text-[#3b1a0f] mb-1.5">Jumlah barang masuk</label>
                 <input
                   type="number"
-                  className="modal-stok-input"
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#f0dccf] rounded-xl text-sm font-semibold text-[#3b1a0f] focus:outline-none focus:border-warung-brown transition"
                   min="1"
                   value={addedAmount}
                   onChange={(e) =>
@@ -378,31 +375,31 @@ export default function KelolaStok() {
               </div>
 
               {/* Calculation Preview */}
-              <div className="modal-stok-calc-box">
-                <span className="modal-stok-calc-label">Stok setelah ditambah</span>
-                <span className="modal-stok-calc-val">
+              <div className="flex items-center justify-between p-3 bg-cream/40 rounded-xl border border-[#e8d2c4] text-xs sm:text-sm">
+                <span className="text-gray-600 font-medium">Stok setelah ditambah</span>
+                <span className="font-extrabold text-[#3b1a0f]">
                   {Number(selectedItem.stok) + (Number(addedAmount) || 0)} pcs
                 </span>
               </div>
 
               {/* Notice Banner */}
-              <div className="modal-stok-notice">
-                <CheckIcon />
+              <div className="flex items-start gap-2 p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-xs text-emerald-800">
+                <span className="text-emerald-600 shrink-0 mt-0.5"><CheckIcon /></span>
                 <span>Barang akan kembali tampil dan bisa dipesan di katalog.</span>
               </div>
 
               {/* Action Buttons */}
-              <div className="modal-stok-actions">
+              <div className="flex gap-3 pt-2">
                 <button
                   type="button"
-                  className="btn-modal-batal"
+                  className="flex-1 py-2.5 px-4 rounded-xl border border-[#e5d5c8] text-warung-brown font-semibold text-sm hover:bg-cream transition cursor-pointer"
                   onClick={() => setModalOpen(false)}
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="btn-modal-simpan"
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-red hover:bg-primary text-white font-semibold text-sm transition shadow-xs disabled:opacity-50 cursor-pointer"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? 'Menyimpan...' : 'Simpan Stok'}

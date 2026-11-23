@@ -36,7 +36,7 @@ export default function Login() {
       title="Masuk Akun"
       subtitle="Silakan masukkan nomor WhatsApp dan kata sandi kamu"
     >
-      <form className="auth__form" onSubmit={handleSubmit} noValidate>
+      <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
         <InputField
           label="Nomor WhatsApp"
           type="tel"
@@ -56,14 +56,18 @@ export default function Login() {
           onChange={(e) => setPassword(e.target.value)}
           error={error}
         />
-        <button className="btn" type="submit" disabled={loading}>
+        <button
+          className="h-12 border-0 rounded-lg bg-red text-white font-bold text-base hover:bg-red-dark focus-visible:outline-3 focus-visible:outline-ink focus-visible:outline-offset-2 disabled:opacity-70 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          type="submit"
+          disabled={loading}
+        >
           {loading ? 'Memproses...' : 'Masuk'}
         </button>
       </form>
 
-      <p className="auth__switch">
+      <p className="mt-6 text-center text-sm sm:text-[0.95rem] text-ink">
         Belum punya akun?{' '}
-        <Link className="auth__link" to="/register">Daftar di sini</Link>
+        <Link className="font-bold text-red hover:underline" to="/register">Daftar di sini</Link>
       </p>
     </AuthLayout>
   )

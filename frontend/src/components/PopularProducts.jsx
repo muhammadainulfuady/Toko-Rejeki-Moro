@@ -27,19 +27,19 @@ function ProductThumb({ foto, nama }) {
 
   if (!url || hasError) {
     return (
-      <div className="popular-item__thumb" aria-hidden="true">
-        <div className="popular-item__thumb-placeholder">
-          <PhotoPlaceholderIcon width={24} height={24} />
-        </div>
+      <div className="w-14 h-14 rounded-xl bg-[#faf3ed] border border-[#f0dccf] flex items-center justify-center text-warung-brown/60 shrink-0" aria-hidden="true">
+        <PhotoPlaceholderIcon width={24} height={24} />
       </div>
     )
   }
 
   return (
-    <div className="popular-item__thumb">
+    <div className="w-14 h-14 rounded-xl border border-[#f0dccf] overflow-hidden bg-white shrink-0">
       <img
         src={url}
         alt={nama}
+        loading="lazy"
+        className="w-full h-full object-cover"
         onError={() => setHasError(true)}
       />
     </div>
@@ -177,12 +177,12 @@ export default function PopularProducts() {
   }, [items])
 
   return (
-    <section className="popular-section" aria-labelledby="popular-heading">
-      <header className="popular-header">
-        <h2 id="popular-heading" className="popular-title">
+    <section className="my-8" aria-labelledby="popular-heading">
+      <header className="mb-4">
+        <h2 id="popular-heading" className="text-lg sm:text-xl font-bold text-[#3b1a0f]">
           5 Barang Terpopuler
         </h2>
-        <p className="popular-subtitle">
+        <p className="text-xs sm:text-sm text-gray-500 mt-1">
           {items.length > 0 && lastUpdated
             ? `Barang paling laku berdasarkan pesanan yang sudah selesai. Diperbarui otomatis, terakhir ${formatTerakhirDiperbarui(
                 lastUpdated
@@ -191,36 +191,34 @@ export default function PopularProducts() {
         </p>
       </header>
 
-      <div className="popular-card">
+      <div className="bg-white border border-[#f0dccf] rounded-2xl p-4 sm:p-6 shadow-xs">
         {loading ? (
-          <div className="popular-loading" role="status">
+          <div className="py-12 text-center text-sm text-gray-500" role="status">
             <p>Memuat data barang terpopuler...</p>
           </div>
         ) : error ? (
-          <div className="popular-error" role="alert">
-            <p>{error}</p>
+          <div className="py-10 text-center text-red" role="alert">
+            <p className="text-sm font-medium">{error}</p>
             <button
               type="button"
-              className="popular-error-btn"
+              className="mt-3 px-4 py-2 bg-red/10 hover:bg-red/20 text-red text-xs font-semibold rounded-lg transition cursor-pointer"
               onClick={() => fetchTerpopuler(false)}
             >
               Coba Lagi
             </button>
           </div>
         ) : items.length === 0 ? (
-          /* Empty State (Sesuai Gambar Desain 1) */
-          <div className="popular-empty">
-            <div className="popular-empty__icon-box" aria-hidden="true">
+          <div className="py-12 flex flex-col items-center text-center">
+            <div className="w-16 h-16 rounded-full bg-[#fdf5ee] flex items-center justify-center text-warung-brown mb-3" aria-hidden="true">
               <ShoppingBagIcon width={34} height={34} />
             </div>
-            <h3 className="popular-empty__title">Belum ada data penjualan</h3>
-            <p className="popular-empty__desc">
+            <h3 className="font-bold text-[#3b1a0f] text-base mb-1">Belum ada data penjualan</h3>
+            <p className="text-xs sm:text-sm text-gray-500">
               Daftar muncul setelah ada pesanan yang selesai.
             </p>
           </div>
         ) : (
-          /* Daftar 5 Besar Produk Terlaris (Sesuai Gambar Desain 2) */
-          <div className="popular-list">
+          <div className="divide-y divide-[#f0dccf]/60">
             {items.slice(0, 5).map((item, index) => {
               const rank = item.peringkat || index + 1
               const totalTerjual = Number(item.total_terjual) || 0
@@ -231,13 +229,16 @@ export default function PopularProducts() {
                 'Sembako & Kebutuhan'
 
               return (
-                <article key={item.id_barang || index} className="popular-item">
-                  <div className="popular-item__left">
+                <article
+                  key={item.id_barang || index}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
+                >
+                  <div className="flex items-center gap-3.5 flex-1 min-w-0">
                     <span
-                      className={`popular-rank-badge ${
+                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
                         rank === 1
-                          ? 'popular-rank-badge--1'
-                          : 'popular-rank-badge--other'
+                          ? 'bg-amber-400 text-amber-950 shadow-xs'
+                          : 'bg-gray-100 text-gray-600'
                       }`}
                       aria-label={`Peringkat ${rank}`}
                     >
@@ -249,15 +250,21 @@ export default function PopularProducts() {
                       nama={item.nama_barang}
                     />
 
-                    <div className="popular-item__info">
-                      <h4 className="popular-item__name" title={item.nama_barang}>
+                    <div className="flex-1 min-w-0">
+                      <h4
+                        className="font-bold text-[#3b1a0f] text-sm sm:text-base truncate"
+                        title={item.nama_barang}
+                      >
                         {item.nama_barang}
                       </h4>
-                      <p className="popular-item__category" title={category}>
+                      <p
+                        className="text-xs text-gray-400 truncate mt-0.5"
+                        title={category}
+                      >
                         {category}
                       </p>
                       <div
-                        className="popular-progress"
+                        className="w-full max-w-xs h-2 bg-gray-100 rounded-full overflow-hidden mt-2"
                         role="progressbar"
                         aria-valuenow={totalTerjual}
                         aria-valuemin={0}
@@ -265,24 +272,24 @@ export default function PopularProducts() {
                         aria-label={`Total terjual ${totalTerjual} unit`}
                       >
                         <div
-                          className="popular-progress__bar"
+                          className="h-full bg-linear-to-r from-amber-400 to-amber-500 rounded-full transition-all duration-300"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="popular-item__right">
-                    <div className="popular-sales">
-                      <div className="popular-sales__number">
+                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center pl-10 sm:pl-0 shrink-0">
+                    <div className="flex items-baseline gap-1 text-right">
+                      <span className="font-extrabold text-[#3b1a0f] text-sm sm:text-base">
                         {totalTerjual}
-                      </div>
-                      <div className="popular-sales__label">
+                      </span>
+                      <span className="text-xs text-gray-500">
                         unit terjual
-                      </div>
+                      </span>
                     </div>
 
-                    <div className="popular-stock">
+                    <div className="text-xs font-medium text-gray-500 mt-0.5">
                       Stok: {item.stok ?? 0} pcs
                     </div>
                   </div>
@@ -296,16 +303,16 @@ export default function PopularProducts() {
       {/* Banner Peringatan Stok Menipis pada Barang Terpopuler */}
       {!loading && !error && lowestStockItem && (
         <aside
-          className="popular-alert-banner"
+          className="mt-3 flex items-start gap-2.5 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs sm:text-sm text-amber-800"
           role="status"
           aria-live="polite"
         >
-          <span className="popular-alert-banner__icon" aria-hidden="true">
+          <span className="shrink-0 text-amber-600 mt-0.5" aria-hidden="true">
             <AlertTriangleIcon width={18} height={18} />
           </span>
-          <p className="popular-alert-banner__text">
+          <p className="leading-relaxed">
             Jaga stok barang di peringkat atas supaya tidak kehabisan.{' '}
-            {lowestStockItem.nama_barang} tinggal {lowestStockItem.stok} pcs.
+            <strong className="font-semibold">{lowestStockItem.nama_barang}</strong> tinggal {lowestStockItem.stok} pcs.
           </p>
         </aside>
       )}

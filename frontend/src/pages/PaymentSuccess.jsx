@@ -5,8 +5,6 @@ import Footer from '../components/Footer.jsx'
 import { CheckIcon, ClockIcon } from '../components/icons.jsx'
 import { getMockOrder, saveMockOrder } from '../services/mockCheckout.js'
 import { getPaymentStatusApi } from '../services/cart.js'
-import '../styles/layout.css'
-import '../styles/checkout.css'
 
 function formatRupiah(value) {
   return `Rp ${Number(value).toLocaleString('id-ID')}`
@@ -61,52 +59,74 @@ export default function PaymentSuccess() {
   }, [])
 
   return (
-    <div className="page">
+    <div className="min-h-screen flex flex-col bg-[#f9f9f9]">
       <Navbar />
-      <main className="container payment-success-page">
+      <main className="flex-1 w-full max-w-[700px] mx-auto px-6 py-10">
         {order ? (
-          <section className="payment-success">
+          <section className="bg-white border border-line rounded-3xl p-6 sm:p-10 shadow-sm text-center">
             {isPaid ? (
               <>
-                <span className="payment-success__icon"><CheckIcon /></span>
-                <h1>Pembayaran berhasil</h1>
-                <p className="payment-success__intro">Terima kasih. Pembayaranmu telah kami terima dan pesanan sedang diproses.</p>
+                <span className="w-16 h-16 rounded-full bg-green-100 text-green-600 grid place-items-center mx-auto mb-4">
+                  <CheckIcon />
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-ink mb-2">Pembayaran berhasil</h1>
+                <p className="text-sm sm:text-base text-muted mb-8 max-w-lg mx-auto">
+                  Terima kasih. Pembayaranmu telah kami terima dan pesanan sedang diproses.
+                </p>
               </>
             ) : isCOD ? (
               <>
-                <span className="payment-success__icon"><CheckIcon /></span>
-                <h1>Pesanan Berhasil Dibuat</h1>
-                <p className="payment-success__intro">Terima kasih. Pesanan COD Anda sudah masuk ke warung. Siapkan uang pas saat pesanan diantar.</p>
+                <span className="w-16 h-16 rounded-full bg-green-100 text-green-600 grid place-items-center mx-auto mb-4">
+                  <CheckIcon />
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-ink mb-2">Pesanan Berhasil Dibuat</h1>
+                <p className="text-sm sm:text-base text-muted mb-8 max-w-lg mx-auto">
+                  Terima kasih. Pesanan COD Anda sudah masuk ke warung. Siapkan uang pas saat pesanan diantar.
+                </p>
               </>
             ) : (
               <>
-                <span className="payment-success__icon payment-success__icon--pending"><ClockIcon /></span>
-                <h1>Menunggu Pembayaran QRIS</h1>
-                <p className="payment-success__intro">Pesanan Anda telah dibuat. Silakan selesaikan pembayaran QRIS melalui Midtrans agar pesanan segera diproses.</p>
+                <span className="w-16 h-16 rounded-full bg-amber-100 text-amber-600 grid place-items-center mx-auto mb-4">
+                  <ClockIcon />
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-ink mb-2">Menunggu Pembayaran QRIS</h1>
+                <p className="text-sm sm:text-base text-muted mb-8 max-w-lg mx-auto">
+                  Pesanan Anda telah dibuat. Silakan selesaikan pembayaran QRIS melalui Midtrans agar pesanan segera diproses.
+                </p>
               </>
             )}
 
-            <dl className="payment-success__summary">
-              <div><dt>No. pesanan</dt><dd>#{order.id}</dd></div>
-              <div><dt>{isPaid ? 'Total dibayar' : 'Total tagihan'}</dt><dd>{formatRupiah(order.total)}</dd></div>
-              <div>
-                <dt>Status pembayaran</dt>
+            <dl className="bg-[#faf1ec] rounded-2xl p-5 mb-8 text-left space-y-3 divide-y divide-ink/10">
+              <div className="flex justify-between items-center pt-2.5 first:pt-0 text-sm">
+                <dt className="text-muted">No. pesanan</dt>
+                <dd className="font-bold text-ink">#{order.id}</dd>
+              </div>
+              <div className="flex justify-between items-center pt-2.5 text-sm">
+                <dt className="text-muted">{isPaid ? 'Total dibayar' : 'Total tagihan'}</dt>
+                <dd className="font-bold text-red text-base">{formatRupiah(order.total)}</dd>
+              </div>
+              <div className="flex justify-between items-center pt-2.5 text-sm">
+                <dt className="text-muted">Status pembayaran</dt>
                 <dd>
-                  <span className={`payment-status ${isPaid ? 'payment-status--paid' : 'payment-status--unpaid'}`}>
+                  <span className={`px-3 py-1 rounded-full font-semibold text-xs ${isPaid ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
                     {order.statusPayment || 'Belum dibayar'}
                   </span>
                 </dd>
               </div>
-              <div>
-                <dt>Status pesanan</dt>
-                <dd><span className="payment-status payment-status--queue">{order.statusOrder}</span></dd>
+              <div className="flex justify-between items-center pt-2.5 text-sm">
+                <dt className="text-muted">Status pesanan</dt>
+                <dd>
+                  <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-semibold text-xs">
+                    {order.statusOrder}
+                  </span>
+                </dd>
               </div>
             </dl>
 
-            <div className="payment-success__actions">
+            <div className="flex flex-col gap-3 mb-8">
               {!isPaid && !isCOD && (order.snapToken || order.redirectUrl) && (
                 <button
-                  className="checkout-button checkout-button--block"
+                  className="w-full h-12 rounded-xl bg-red text-white font-bold text-base hover:bg-red-dark transition-colors cursor-pointer flex items-center justify-center"
                   type="button"
                   onClick={() => {
                     if (window.snap && order.snapToken) {
@@ -127,8 +147,7 @@ export default function PaymentSuccess() {
 
               {!isPaid && !isCOD && (
                 <button
-                  className="checkout-button checkout-button--block"
-                  style={{ background: '#3b82f6', color: '#fff' }}
+                  className="w-full h-12 rounded-xl bg-blue-600 text-white font-bold text-base hover:bg-blue-700 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
                   type="button"
                   onClick={() => checkPaymentStatus(false)}
                   disabled={checking}
@@ -138,32 +157,44 @@ export default function PaymentSuccess() {
               )}
 
               {checkMessage && (
-                <p className="payment-status-message">{checkMessage}</p>
+                <p className="m-0 p-3 bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm rounded-lg font-medium">
+                  {checkMessage}
+                </p>
               )}
 
-              <a className="checkout-button checkout-button--block" href="#detail-pesanan">Lihat Pesanan</a>
-              <Link className="payment-success__continue" to="/">Lanjut Belanja</Link>
+              <a className="w-full h-11 rounded-xl border border-red text-red font-bold text-sm hover:bg-red-50 transition-colors flex items-center justify-center" href="#detail-pesanan">
+                Lihat Pesanan
+              </a>
+              <Link className="text-red font-semibold text-sm hover:underline mt-2 inline-block" to="/">
+                Lanjut Belanja
+              </Link>
             </div>
 
-            <div className="payment-success__details" id="detail-pesanan">
-              <h2>Detail Pesanan</h2>
-              <ul>
+            <div className="text-left border-t border-line pt-6" id="detail-pesanan">
+              <h2 className="text-lg font-bold text-ink mb-4">Detail Pesanan</h2>
+              <ul className="divide-y divide-[#f4e8e1] list-none p-0 m-0 mb-4">
                 {order.items.map((item) => (
-                  <li key={item.id}>
-                    <span>{item.nama} <small>{item.quantity} x {formatRupiah(item.harga)}</small></span>
-                    <strong>{formatRupiah(item.subtotal)}</strong>
+                  <li key={item.id} className="flex justify-between items-center py-2 text-sm">
+                    <span className="text-ink">
+                      {item.nama} <small className="text-muted">({item.quantity} x {formatRupiah(item.harga)})</small>
+                    </span>
+                    <strong className="text-ink">{formatRupiah(item.subtotal)}</strong>
                   </li>
                 ))}
               </ul>
-              <p>Alamat pengiriman <span>{order.address}</span></p>
-              <p>Metode pembayaran <span>{order.paymentMethod === 'qris' ? 'QRIS' : 'Bayar di Tempat (COD)'}</span></p>
+              <div className="text-xs sm:text-sm text-muted space-y-1 pt-2 border-t border-[#f4e8e1]">
+                <p className="m-0 flex justify-between">Alamat pengiriman: <span className="text-ink font-medium text-right max-w-[280px]">{order.address}</span></p>
+                <p className="m-0 flex justify-between">Metode pembayaran: <span className="text-ink font-medium">{order.paymentMethod === 'qris' ? 'QRIS' : 'Bayar di Tempat (COD)'}</span></p>
+              </div>
             </div>
           </section>
         ) : (
-          <section className="checkout-empty">
-            <h1>Belum ada pesanan</h1>
-            <p>Buat pesanan terlebih dahulu untuk melihat status pembayaran.</p>
-            <Link className="checkout-button" to="/keranjang">Kembali ke Keranjang</Link>
+          <section className="bg-white border border-line rounded-3xl p-8 sm:p-12 text-center shadow-sm">
+            <h1 className="text-xl sm:text-2xl font-bold text-ink mb-2">Belum ada pesanan</h1>
+            <p className="text-sm text-muted mb-6">Buat pesanan terlebih dahulu untuk melihat status pembayaran.</p>
+            <Link className="inline-flex items-center justify-center h-11 px-6 rounded-lg bg-red text-white font-bold text-sm hover:bg-red-dark transition-colors" to="/keranjang">
+              Kembali ke Keranjang
+            </Link>
           </section>
         )}
       </main>
