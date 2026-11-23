@@ -60,7 +60,7 @@ export default function App() {
         navigate('/login', { replace: true })
       }
     })
-  }, [navigate])
+  }, [])
 
   return (
     <Suspense fallback={<PageLoader />}>

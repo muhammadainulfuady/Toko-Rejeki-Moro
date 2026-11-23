@@ -140,7 +140,12 @@ export default function Beranda() {
 
   return (
     <div className="min-h-screen flex flex-col" onClickCapture={interceptLogoutClick}>
-      <Navbar search={search} onSearchChange={setSearch} cartCount={cartCount} />
+      <Navbar
+        search={search}
+        onSearchChange={setSearch}
+        cartCount={cartCount}
+        onLogoutClick={() => setShowLogoutConfirm(true)}
+      />
 
       <main className="flex-1 w-full max-w-[1200px] mx-auto px-6">
         <HeroSection />

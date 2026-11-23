@@ -34,13 +34,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
  * @param mixed $data Data objek/array jika OK, atau null jika error
  */
 function sendResponse($status, $code, $message, $data = null) {
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
     http_response_code($code);
     echo json_encode([
         'status'  => $status,
         'code'    => $code,
         'message' => $message,
         'data'    => ($status === 'OK') ? $data : null
-    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    ], JSON_UNESCAPED_UNICODE);
     exit();
 }
 

@@ -62,6 +62,8 @@ try {
     $pesanan['lokasi_tujuan_id'] = (int) $pesanan['lokasi_tujuan_id'];
     $pesanan['ongkos_kirim'] = (int) $pesanan['ongkos_kirim'];
     $pesanan['total_tagihan'] = (int) $pesanan['total_tagihan'];
+    $pesanan['alamat'] = $pesanan['alamat_pengiriman'] ?? '';
+    $pesanan['catatan'] = $pesanan['catatan_pesanan'] ?? '';
     foreach ($items as &$item) {
         $item['id_detail_pesanan'] = (int) $item['id_detail_pesanan'];
         $item['id_barang'] = (int) $item['id_barang'];

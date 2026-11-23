@@ -34,14 +34,18 @@ export async function getProducts() {
   }
 }
 
+let categoriesCache = null
+
 /**
  * Mengambil daftar kategori dari API Backend (/kategori/daftar)
  */
 export async function getCategories() {
+  if (categoriesCache) return categoriesCache
   try {
     const data = await api('/kategori/daftar')
     if (Array.isArray(data) && data.length > 0) {
-      return ['Semua', ...data.map((k) => k.nama_kategori)]
+      categoriesCache = ['Semua', ...data.map((k) => k.nama_kategori)]
+      return categoriesCache
     }
     return CATEGORIES
   } catch (error) {

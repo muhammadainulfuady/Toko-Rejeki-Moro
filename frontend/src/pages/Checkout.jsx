@@ -14,7 +14,7 @@ import {
 import WarungClosedBanner from '../components/WarungClosedBanner.jsx'
 import { getSession } from '../services/auth.js'
 import { clearCart, getCart, getCartCount, searchDestinationApi,
-  calculateShippingApi, createOrderApi, checkoutPaymentApi } from '../services/cart.js'
+  calculateShippingApi, createOrderApi, checkoutPaymentApi, getPaymentStatusApi } from '../services/cart.js'
 import { createMockOrderId, saveMockOrder } from '../services/mockCheckout.js'
 import { useWarungStatus } from '../services/warung.js'
 

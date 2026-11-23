@@ -57,7 +57,7 @@ export default function DetailPesananSaya() {
   }, [id]);
 
   const calculatedSubtotal = items.reduce((acc, item) => {
-    const qty = Number(item.jumlah || item.qty || 1);
+    const qty = Number(item.jumlah_beli ?? item.jumlah ?? item.qty ?? 1);
     const harga = Number(item.harga_satuan || item.harga || 0);
     return acc + Number(item.subtotal || qty * harga);
   }, 0);
@@ -201,7 +201,7 @@ export default function DetailPesananSaya() {
                     ) : (
                       <div className="divide-y divide-[#f4e8e1]">
                         {items.map((item, index) => {
-                          const qty = Number(item.jumlah || item.qty || 1);
+                          const qty = Number(item.jumlah_beli ?? item.jumlah ?? item.qty ?? 1);
                           const harga = Number(item.harga_satuan || item.harga || 0);
                           return (
                             <div className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0" key={index}>
@@ -228,7 +228,7 @@ export default function DetailPesananSaya() {
                       CATATAN DARI PEMBELI
                     </div>
                     <p className="m-0 text-sm text-ink/90 leading-relaxed">
-                      {detail?.catatan || detail?.catatan_pembeli || "Tidak ada catatan."}
+                      {detail?.catatan_pesanan || detail?.catatan || detail?.catatan_pembeli || "Tidak ada catatan."}
                     </p>
                   </div>
                 </div>

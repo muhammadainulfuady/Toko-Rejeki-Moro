@@ -9,6 +9,7 @@ export default function Navbar({
   cartCount = 0,
   showSearch,
   containerClass,
+  onLogoutClick,
 }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -34,6 +35,10 @@ export default function Navbar({
   }, [location.pathname]);
 
   async function handleLogout() {
+    if (onLogoutClick) {
+      onLogoutClick();
+      return;
+    }
     await logout();
     navigate("/login");
   }
@@ -61,7 +66,16 @@ export default function Navbar({
           </NavLink>  
 
           {!isSeller && (
-            <NavLink to="/pesanan-saya" className={linkClass}>
+            <NavLink
+              to="/pesanan-saya"
+              className={linkClass}
+              onClick={(e) => {
+                if (!session) {
+                  e.preventDefault();
+                  navigate("/login");
+                }
+              }}
+            >
               Pesanan Saya
             </NavLink>
           )}

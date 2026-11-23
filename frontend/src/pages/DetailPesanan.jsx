@@ -96,7 +96,7 @@ export default function DetailPesanan() {
   };
 
   const calculatedSubtotal = items.reduce((acc, item) => {
-    const qty = Number(item.jumlah || item.qty || 1);
+    const qty = Number(item.jumlah_beli ?? item.jumlah ?? item.qty ?? 1);
     const harga = Number(item.harga_satuan || item.harga || 0);
     return acc + Number(item.subtotal || qty * harga);
   }, 0);
@@ -155,7 +155,7 @@ export default function DetailPesanan() {
                 ) : (
                   <div className="divide-y divide-[#f0dccf]">
                     {items.map((item, index) => {
-                      const qty = Number(item.jumlah || item.qty || 1);
+                      const qty = Number(item.jumlah_beli ?? item.jumlah ?? item.qty ?? 1);
                       const harga = Number(item.harga_satuan || item.harga || 0);
                       return (
                         <div
@@ -201,7 +201,7 @@ export default function DetailPesanan() {
                     Catatan dari Pembeli
                   </span>
                   <p className="text-sm text-[#3b1a0f] leading-relaxed">
-                    {detail?.catatan || "Tidak ada catatan."}
+                    {detail?.catatan_pesanan || detail?.catatan || "Tidak ada catatan."}
                   </p>
                 </div>
               </div>
@@ -354,7 +354,7 @@ export default function DetailPesanan() {
                 <div className="flex justify-between items-start gap-3 text-xs">
                   <span className="text-gray-500 shrink-0">Alamat</span>
                   <p className="text-right text-[#3b1a0f] font-medium break-words max-w-[200px]">
-                    {detail?.alamat || "-"}
+                    {detail?.alamat_pengiriman || detail?.alamat || "-"}
                   </p>
                 </div>
                 <div className="border-t border-[#f0dccf] my-1" />
