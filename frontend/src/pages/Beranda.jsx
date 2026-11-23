@@ -22,18 +22,18 @@ const modalStyles = {
   box: {
     background: '#fff', borderRadius: 12, padding: '24px 24px 20px',
     width: '100%', maxWidth: 380, textAlign: 'center',
-    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)', color: 'var(--ink)',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)', color: '#3b1a0f',
   },
-  title: { margin: '0 0 8px', fontSize: 20 },
-  text: { margin: '0 0 20px', color: 'var(--muted)' },
+  title: { margin: '0 0 8px', fontSize: 20, color: '#3b1a0f', fontWeight: 700 },
+  text: { margin: '0 0 20px', color: '#6b6b6b', fontSize: 14 },
   actions: { display: 'flex', gap: 12, justifyContent: 'center' },
   cancel: {
     height: 40, padding: '0 18px', border: '1px solid #ddd', borderRadius: 8,
-    background: '#fff', color: 'var(--ink)', fontWeight: 600, cursor: 'pointer',
+    background: '#fff', color: '#3b1a0f', fontWeight: 600, cursor: 'pointer',
   },
   confirm: {
     height: 40, padding: '0 18px', border: 'none', borderRadius: 8,
-    background: 'var(--red)', color: '#fff', fontWeight: 600, cursor: 'pointer',
+    background: '#c62828', color: '#fff', fontWeight: 600, cursor: 'pointer',
   },
 }
 
