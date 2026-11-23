@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import WhatsAppButton from "../components/WhatsAppButton";
+import { api } from "../services/api.js";
 
 export default function DetailPesananSaya() {
   const { id } = useParams();
@@ -30,19 +31,10 @@ export default function DetailPesananSaya() {
   useEffect(() => {
     const fetchDetail = async () => {
       try {
-        const response = await fetch(`/app/v1/pesanan/detail?id_pesanan=${id}&id=${id}`, {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-        });
-
-        const result = await response.json();
-
-        if (result.status === "OK" || result.status === "success" || result.data) {
-          const data = result.data || {};
+        const data = await api(`/pesanan/detail?id_pesanan=${id}&id=${id}`);
+        if (data) {
           const infoPesanan = data.pesanan || data;
           const listBarang = data.items || data.barang || data.detail_pesanan || infoPesanan.items || [];
-
           setDetail(infoPesanan);
           setItems(Array.isArray(listBarang) ? listBarang : []);
         }

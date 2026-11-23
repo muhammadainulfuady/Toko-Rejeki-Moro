@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import WhatsAppButton from "../components/WhatsAppButton";
+import { api } from "../services/api.js";
 
 export default function PesananSaya() {
   const navigate = useNavigate();
@@ -57,26 +58,11 @@ export default function PesananSaya() {
   useEffect(() => {
     const fetchRiwayatPesanan = async () => {
       try {
-        // Asumsi endpoint untuk pembeli adalah riwayat.php
-        const response = await fetch("/app/v1/pesanan/riwayat", {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include", // Pastikan cookie sesi pembeli ikut terkirim
-        });
-
-        const result = await response.json();
-
-        if (
-          result.status === "OK" ||
-          result.status === "success" ||
-          result.data
-        ) {
-          setDataPesanan(result.data || []);
-        } else {
-          setDataPesanan([]);
-        }
+        const data = await api("/pesanan/riwayat");
+        setDataPesanan(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Gagal mengambil riwayat pesanan:", error);
+        setDataPesanan([]);
       } finally {
         setIsLoading(false);
       }

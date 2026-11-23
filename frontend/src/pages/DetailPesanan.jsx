@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
+import { api } from "../services/api.js";
 
 export default function DetailPesanan() {
   const { id } = useParams();
@@ -35,14 +36,8 @@ export default function DetailPesanan() {
   useEffect(() => {
     const fetchDetail = async () => {
       try {
-        const response = await fetch(`/app/v1/pesanan/detail?id_pesanan=${id}&id=${id}`, {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-        });
-        const result = await response.json();
-        if (result.status === "OK" || result.status === "success" || result.data) {
-          const data = result.data || {};
+        const data = await api(`/pesanan/detail?id_pesanan=${id}&id=${id}`);
+        if (data) {
           const infoPesanan = data.pesanan || data;
           const listBarang = data.items || data.barang || data.detail_pesanan || infoPesanan.items || [];
           setDetail(infoPesanan);
@@ -71,22 +66,14 @@ export default function DetailPesanan() {
   const processUpdate = async (statusToUpdate) => {
     setIsUpdating(true);
     try {
-      const response = await fetch("/app/v1/pesanan/update_status", {
+      await api("/pesanan/update_status", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
+        body: {
           id_pesanan: Number(id),
           status_pesanan: statusToUpdate,
-        }),
+        },
       });
-      const result = await response.json();
-      
-      if (response.ok && (result.status === "OK" || result.status === "success")) {
-        setDetail((prev) => ({ ...prev, status_pesanan: statusToUpdate }));
-      } else {
-        console.error(result.message || "Gagal memperbarui status pesanan.");
-      }
+      setDetail((prev) => ({ ...prev, status_pesanan: statusToUpdate }));
     } catch (error) {
       console.error("Gagal memperbarui:", error);
     } finally {

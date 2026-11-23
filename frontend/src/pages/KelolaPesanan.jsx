@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx"; 
+import { api } from "../services/api.js"; 
 
 export default function KelolaPesanan() {
   const [dataPesanan, setDataPesanan] = useState([]);
@@ -17,23 +18,11 @@ export default function KelolaPesanan() {
   useEffect(() => {
     const fetchPesanan = async () => {
       try {
-        const response = await fetch("/app/v1/pesanan/list", {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-        });
-
-        const result = await response.json();
-        
-        if (result.status === "OK" || result.status === "success" || result.data) {
-          setDataPesanan(result.data || []);
-        } else {
-          setDataPesanan([]);
-        }
+        const data = await api("/pesanan/list");
+        setDataPesanan(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Gagal mengambil data pesanan:", error);
+        setDataPesanan([]);
       } finally {
         setIsLoading(false);
       }
