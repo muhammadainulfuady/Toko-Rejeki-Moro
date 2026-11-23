@@ -14,11 +14,9 @@ import {
 import WarungClosedBanner from '../components/WarungClosedBanner.jsx'
 import { getSession } from '../services/auth.js'
 import { clearCart, getCart, getCartCount, searchDestinationApi,
-  calculateShippingApi, createOrderApi, checkoutPaymentApi } from '../services/cart.js'
+  calculateShippingApi, createOrderApi, checkoutPaymentApi, getPaymentStatusApi } from '../services/cart.js'
 import { createMockOrderId, saveMockOrder } from '../services/mockCheckout.js'
 import { useWarungStatus } from '../services/warung.js'
-import '../styles/layout.css'
-import '../styles/checkout.css'
 
 // const SHIPPING_FEE = 5000
 
@@ -28,12 +26,16 @@ function formatRupiah(value) {
 
 function CheckoutSection({ icon: Icon, title, description, required, className = '', children }) {
   return (
-    <section className={`checkout-section ${className}`}>
-      <div className="checkout-section__heading">
-        <span className="checkout-section__icon"><Icon /></span>
+    <section className={`p-4 sm:p-5 border border-line rounded-2xl bg-white shadow-sm ${className}`}>
+      <div className="flex items-start gap-3 mb-3">
+        <span className="w-8 h-8 rounded-lg bg-[#fbefe8] text-red grid place-items-center shrink-0">
+          <Icon />
+        </span>
         <div>
-          <h2>{title}{required && <span className="checkout-required"> *</span>}</h2>
-          {description && <p>{description}</p>}
+          <h2 className="m-0 text-sm sm:text-base font-bold text-ink">
+            {title}{required && <span className="text-red font-bold"> *</span>}
+          </h2>
+          {description && <p className="m-0 mt-0.5 text-xs text-muted">{description}</p>}
         </div>
       </div>
       {children}
@@ -346,54 +348,79 @@ async function handleSubmit(event) {
   }
 
   return (
-    <div className="page">
+    <div className="min-h-screen flex flex-col bg-[#f9f9f9]">
       <Navbar cartCount={itemCount} />
 
-      <main className="container checkout-page">
-        <header className="checkout-heading">
-          <h1>Checkout</h1>
-          <p>Periksa data pemesan, barang, dan pengiriman sebelum membuat pesanan.</p>
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-6 pt-6 pb-8">
+        <header className="mb-5">
+          <h1 className="m-0 text-ink text-2xl sm:text-3xl font-extrabold">Checkout</h1>
+          <p className="mt-1 text-sm sm:text-base text-muted">Periksa data pemesan, barang, dan pengiriman sebelum membuat pesanan.</p>
         </header>
 
         {!isOpen && <WarungClosedBanner />}
 
         {submitted && (hasAddressError || hasPaymentError || items.length === 0 || hasUnavailableItems) && (
-          <p className="checkout-alert" role="alert">
+          <p className="p-3 mb-4 border border-[#ffd1d1] rounded-xl bg-[#fff5f5] text-red text-xs sm:text-sm font-medium" role="alert">
             Pesanan belum bisa dibuat. Lengkapi alamat dan metode pembayaran, pastikan barang tersedia, dan keranjang berisi barang.
           </p>
         )}
-        {submitError && <p className="checkout-alert" role="alert">{submitError}</p>}
+        {submitError && <p className="p-3 mb-4 border border-[#ffd1d1] rounded-xl bg-[#fff5f5] text-red text-xs sm:text-sm font-medium" role="alert">{submitError}</p>}
 
         {loading ? (
-          <p className="checkout-loading" role="status">Memuat keranjang dari database...</p>
+          <p className="p-3 mb-3 border border-[#ffd1d1] rounded-lg bg-[#fff5f5] text-red text-sm" role="status">
+            Memuat keranjang dari database...
+          </p>
         ) : loadError ? (
-          <section className="checkout-empty">
-            <h2>Keranjang tidak dapat dimuat</h2>
-            <p>{loadError}</p>
-            <button className="checkout-button" type="button" onClick={retryLoadCart}>Coba Lagi</button>
+          <section className="min-h-[300px] flex flex-col items-center justify-center p-8 text-center bg-white border border-line rounded-2xl" role="alert">
+            <h2 className="m-0 text-ink text-xl font-bold">Keranjang tidak dapat dimuat</h2>
+            <p className="mt-1.5 mb-4 text-sm text-muted">{loadError}</p>
+            <button
+              className="inline-flex items-center justify-center min-h-[42px] px-5 rounded-lg bg-red text-white text-sm font-bold hover:bg-red-dark transition-colors cursor-pointer"
+              type="button"
+              onClick={retryLoadCart}
+            >
+              Coba Lagi
+            </button>
           </section>
         ) : items.length === 0 ? (
-          <section className="checkout-empty">
-            <h2>Keranjangmu masih kosong</h2>
-            <p>Tambahkan barang sebelum melanjutkan checkout.</p>
-            <Link className="checkout-button" to="/keranjang">Kembali ke Keranjang</Link>
+          <section className="min-h-[300px] flex flex-col items-center justify-center p-8 text-center bg-white border border-line rounded-2xl">
+            <h2 className="m-0 text-ink text-xl font-bold">Keranjangmu masih kosong</h2>
+            <p className="mt-1.5 mb-4 text-sm text-muted">Tambahkan barang sebelum melanjutkan checkout.</p>
+            <Link
+              className="inline-flex items-center justify-center min-h-[42px] px-5 rounded-lg bg-red text-white text-sm font-bold hover:bg-red-dark transition-colors"
+              to="/keranjang"
+            >
+              Kembali ke Keranjang
+            </Link>
           </section>
         ) : (
-          <form className="checkout-layout" onSubmit={handleSubmit} noValidate>
-            <div className="checkout-main">
+          <form className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(280px,0.95fr)] items-start gap-6" onSubmit={handleSubmit} noValidate>
+            <div className="flex flex-col gap-4 min-w-0">
               <CheckoutSection
                 icon={UserIcon}
                 title="Identitas Pemesan"
                 description="Diambil otomatis dari akunmu. Identitas ini tidak dapat diubah."
               >
-                <div className="checkout-identity">
-                  <label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                  <label className="flex flex-col gap-1 text-xs font-semibold text-ink">
                     <span>Nama Lengkap</span>
-                    <input type="text" value={session?.nama ?? ''} readOnly aria-readonly="true" />
+                    <input
+                      type="text"
+                      value={session?.nama ?? ''}
+                      readOnly
+                      aria-readonly="true"
+                      className="w-full h-11 px-3.5 border border-[#e5dcd6] rounded-lg bg-[#f8f6f5] text-ink font-medium text-sm cursor-not-allowed"
+                    />
                   </label>
-                  <label>
+                  <label className="flex flex-col gap-1 text-xs font-semibold text-ink">
                     <span>Nomor WhatsApp</span>
-                    <input type="tel" value={session?.wa ?? ''} readOnly aria-readonly="true" />
+                    <input
+                      type="tel"
+                      value={session?.wa ?? ''}
+                      readOnly
+                      aria-readonly="true"
+                      className="w-full h-11 px-3.5 border border-[#e5dcd6] rounded-lg bg-[#f8f6f5] text-ink font-medium text-sm cursor-not-allowed"
+                    />
                   </label>
                 </div>
               </CheckoutSection>
@@ -402,16 +429,15 @@ async function handleSubmit(event) {
                 icon={CartIcon}
                 title="Barang yang Dipesan"
                 description={`${itemCount} pcs dari ${items.length} jenis barang.`}
-                className="checkout-order-items"
               >
-                <ul>
+                <ul className="divide-y divide-[#f4e8e1] list-none p-0 m-0 mt-2">
                   {items.map((item) => (
-                    <li key={item.id}>
-                      <div>
-                        <strong>{item.nama}</strong>
-                        <span>{item.quantity} x {formatRupiah(item.harga)}</span>
+                    <li key={item.id} className="flex items-center justify-between gap-4 py-2 text-sm">
+                      <div className="flex-1 min-w-0">
+                        <strong className="block text-ink text-sm truncate">{item.nama}</strong>
+                        <span className="text-muted text-xs">{item.quantity} x {formatRupiah(item.harga)}</span>
                       </div>
-                      <strong>{formatRupiah(item.subtotal)}</strong>
+                      <strong className="text-ink font-bold text-sm whitespace-nowrap">{formatRupiah(item.subtotal)}</strong>
                     </li>
                   ))}
                 </ul>
@@ -422,12 +448,12 @@ async function handleSubmit(event) {
                 title="Alamat Pengiriman"
                 description="Wajib diisi. Tulis selengkap mungkin supaya mudah diantar."
                 required
-                className={hasAddressError ? 'checkout-section--invalid' : ''}
+                className={hasAddressError ? 'border-red-500' : ''}
               >
-                  <div className="checkout-destination">
+                <div className="mt-2 mb-3">
                   <input
                     type="text"
-                    className="checkout-destination__input"
+                    className="w-full h-11 px-4 border border-[#e5dcd6] rounded-lg text-sm text-ink bg-white focus:outline-red"
                     value={searchKeyword}
                     onChange={(e) => {
                       setSearchKeyword(e.target.value)
@@ -442,17 +468,17 @@ async function handleSubmit(event) {
                   />
 
                   {searchingDest && (
-                    <small className="checkout-destination__hint">Mencari kecamatan/kota...</small>
+                    <small className="block mt-1 text-xs text-muted">Mencari kecamatan/kota...</small>
                   )}
-                  {destError && <p className="checkout-field-error">{destError}</p>}
+                  {destError && <p className="m-0 mt-1 text-xs text-red font-medium">{destError}</p>}
 
                   {destinations.length > 0 && (
-                    <ul className="checkout-destination__list">
+                    <ul className="mt-2 max-h-48 overflow-y-auto border border-line rounded-xl bg-white shadow-lg divide-y divide-gray-100 list-none p-0">
                       {destinations.map((dest) => (
-                        <li key={dest.id} className="checkout-destination__item">
+                        <li key={dest.id}>
                           <button
                             type="button"
-                            className="checkout-destination__button"
+                            className="w-full text-left p-3 text-xs sm:text-sm text-ink hover:bg-[#faf1ec] cursor-pointer"
                             onClick={() => handleSelectDestination(dest)}
                           >
                             {dest.label}
@@ -463,12 +489,12 @@ async function handleSubmit(event) {
                   )}
 
                   {selectedDestination && (
-                    <small className="checkout-destination__selected">
+                    <small className="block mt-1.5 text-xs text-green-700 font-semibold">
                       ✓ Tujuan dipilih: {selectedDestination.label}
                     </small>
                   )}
                   {hasDestinationError && (
-                    <p className="checkout-field-error">Pilih kecamatan/kota tujuan dari daftar pencarian.</p>
+                    <p className="m-0 mt-1 text-xs text-red font-medium">Pilih kecamatan/kota tujuan dari daftar pencarian.</p>
                   )}
                 </div>
 
@@ -479,12 +505,13 @@ async function handleSubmit(event) {
                   placeholder="Contoh: Jl. Merdeka No. 12, RT 02/RW 05, Kel. Sukomulyo"
                   aria-label="Alamat pengiriman"
                   aria-invalid={hasAddressError}
+                  className="w-full min-h-[90px] p-3 border border-[#e5dcd6] rounded-lg text-sm text-ink bg-white focus:outline-red resize-y"
                 />
-                <div className="checkout-field-meta">
+                <div className="flex justify-between text-[0.7rem] sm:text-xs text-muted mt-1">
                   <span>Tulis selengkap mungkin supaya mudah diantar.</span>
                   <span>{address.length} / 200</span>
                 </div>
-                {hasAddressError && <p className="checkout-field-error">Alamat pengiriman wajib diisi.</p>}
+                {hasAddressError && <p className="m-0 mt-1 text-xs text-red font-medium">Alamat pengiriman wajib diisi.</p>}
               </CheckoutSection>
 
               <CheckoutSection
@@ -492,19 +519,18 @@ async function handleSubmit(event) {
                 title="Pengiriman"
                 description="Pilih layanan ekspedisi pengiriman."
                 required
-                className={hasCourierError ? 'checkout-section--invalid' : ''}
+                className={hasCourierError ? 'border-red-500' : ''}
               >
-                {/* [GANTI ISI SECTION PENGIRIMAN DENGAN INI] */}
                 {!selectedDestination ? (
-                  <p className="checkout-shipping-info">
+                  <p className="p-3 rounded-lg bg-amber-50 text-amber-800 text-xs sm:text-sm mt-2 border border-amber-200">
                     Pilih kecamatan/kota tujuan di atas terlebih dahulu untuk menampilkan pilihan kurir dan ongkir.
                   </p>
                 ) : loadingCost ? (
-                  <p className="checkout-shipping-info">Menghitung tarif ongkos kirim...</p>
+                  <p className="p-3 text-xs sm:text-sm text-muted mt-2">Menghitung tarif ongkos kirim...</p>
                 ) : costError ? (
-                  <p className="checkout-field-error">{costError}</p>
+                  <p className="m-0 mt-1 text-xs text-red font-medium">{costError}</p>
                 ) : (
-                  <div className="checkout-options">
+                  <div className="flex flex-col gap-2.5 mt-2">
                     {shippingOptions.map((option, idx) => {
                       const isSelected =
                         selectedCourier?.code === option.code &&
@@ -512,28 +538,35 @@ async function handleSubmit(event) {
                       return (
                         <label
                           key={`${option.code}-${option.service}-${idx}`}
-                          className={`checkout-option ${isSelected ? 'checkout-option--selected' : ''}`}
+                          className={`flex items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-colors ${
+                            isSelected ? 'border-red bg-[#fdf5f0]' : 'border-[#e5dcd6] bg-white hover:bg-[#faf1ec]'
+                          }`}
                         >
                           <input
                             type="radio"
                             name="courier"
                             checked={Boolean(isSelected)}
                             onChange={() => setSelectedCourier(option)}
+                            className="accent-red w-4 h-4"
                           />
-                          <span className="checkout-option__icon"><TruckIcon /></span>
-                          <span className="checkout-option__label">
-                            <strong>{option.code.toUpperCase()} - {option.service}</strong>
-                            <small>
+                          <span className="w-8 h-8 rounded-lg bg-[#fbefe8] text-red grid place-items-center shrink-0">
+                            <TruckIcon />
+                          </span>
+                          <span className="flex-1 min-w-0">
+                            <strong className="block text-ink text-sm">{option.code.toUpperCase()} - {option.service}</strong>
+                            <small className="text-muted text-xs">
                               {option.description || option.name} • Estimasi {option.etd || '-'}
                             </small>
                           </span>
-                          <strong className="checkout-option__price">{formatRupiah(option.cost)}</strong>
+                          <strong className="text-red font-bold text-sm sm:text-base whitespace-nowrap">
+                            {formatRupiah(option.cost)}
+                          </strong>
                         </label>
                       )
                     })}
                   </div>
                 )}
-                {hasCourierError && <p className="checkout-field-error">Pilih salah satu layanan pengiriman.</p>}
+                {hasCourierError && <p className="m-0 mt-2 text-xs text-red font-medium">Pilih salah satu layanan pengiriman.</p>}
               </CheckoutSection>    
 
               <CheckoutSection
@@ -541,44 +574,54 @@ async function handleSubmit(event) {
                 title="Metode Pembayaran"
                 description="Pilih metode pembayaran."
                 required
-                className={hasPaymentError ? 'checkout-section--invalid' : ''}
+                className={hasPaymentError ? 'border-red-500' : ''}
               >
-                <div className="checkout-options">
-                  <label className={`checkout-option ${paymentMethod === 'cod' ? 'checkout-option--selected' : ''}`}>
+                <div className="flex flex-col sm:flex-row gap-3 mt-2">
+                  <label className={`flex-1 flex items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-colors ${
+                    paymentMethod === 'cod' ? 'border-red bg-[#fdf5f0]' : 'border-[#e5dcd6] bg-white hover:bg-[#faf1ec]'
+                  }`}>
                     <input
                       type="radio"
                       name="payment"
                       value="cod"
                       checked={paymentMethod === 'cod'}
                       onChange={(event) => setPaymentMethod(event.target.value)}
+                      className="accent-red w-4 h-4"
                     />
-                    <span className="checkout-option__icon"><CreditCardIcon /></span>
-                    <span className="checkout-option__label">
-                      <strong>Bayar di Tempat (COD)</strong>
-                      <small>Bayar tunai ke kurir saat pesanan sampai.</small>
+                    <span className="w-8 h-8 rounded-lg bg-[#fbefe8] text-red grid place-items-center shrink-0">
+                      <CreditCardIcon />
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <strong className="block text-ink text-sm">Bayar di Tempat (COD)</strong>
+                      <small className="text-muted text-xs">Bayar tunai ke kurir saat pesanan sampai.</small>
                     </span>
                   </label>
-                  <label className={`checkout-option ${paymentMethod === 'qris' ? 'checkout-option--selected' : ''}`}>
+                  <label className={`flex-1 flex items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-colors ${
+                    paymentMethod === 'qris' ? 'border-red bg-[#fdf5f0]' : 'border-[#e5dcd6] bg-white hover:bg-[#faf1ec]'
+                  }`}>
                     <input
                       type="radio"
                       name="payment"
                       value="qris"
                       checked={paymentMethod === 'qris'}
                       onChange={(event) => setPaymentMethod(event.target.value)}
+                      className="accent-red w-4 h-4"
                     />
-                    <span className="checkout-option__icon"><QrIcon /></span>
-                    <span className="checkout-option__label">
-                      <strong>QRIS</strong>
-                      <small>Bayar instan menggunakan QRIS via Midtrans Sandbox.</small>
+                    <span className="w-8 h-8 rounded-lg bg-[#fbefe8] text-red grid place-items-center shrink-0">
+                      <QrIcon />
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <strong className="block text-ink text-sm">QRIS</strong>
+                      <small className="text-muted text-xs">Bayar instan via Midtrans Sandbox.</small>
                     </span>
                   </label>
                 </div>
-                {hasPaymentError && <p className="checkout-field-error">Pilih salah satu metode pembayaran.</p>}
+                {hasPaymentError && <p className="m-0 mt-2 text-xs text-red font-medium">Pilih salah satu metode pembayaran.</p>}
               </CheckoutSection>
 
               <CheckoutSection
                 icon={MessageSquareIcon}
-                title={<>Catatan Pesanan <span className="checkout-optional">(opsional)</span></>}
+                title={<>Catatan Pesanan <span className="text-muted font-normal text-xs">(opsional)</span></>}
                 description="Tulis permintaan khusus untuk penjual, misalnya sambal dipisah."
               >
                 <textarea
@@ -587,37 +630,36 @@ async function handleSubmit(event) {
                   onChange={(event) => setNote(event.target.value)}
                   placeholder="Contoh: sambal dipisah, tanpa bawang goreng"
                   aria-label="Catatan pesanan"
+                  className="w-full min-h-[80px] p-3 border border-[#e5dcd6] rounded-lg text-sm text-ink bg-white focus:outline-red resize-y mt-2"
                 />
-                <div className="checkout-field-meta">
+                <div className="flex justify-between text-[0.7rem] sm:text-xs text-muted mt-1">
                   <span>Boleh dikosongkan</span>
                   <span>{note.length} / 200</span>
                 </div>
               </CheckoutSection>
             </div>
 
-            <aside className="checkout-summary">
-              <h2>Ringkasan Pesanan</h2>
-              <div className="checkout-summary__row">
+            <aside className="p-5 sm:p-6 rounded-2xl bg-peach text-ink order-first lg:order-last shadow-sm">
+              <h2 className="m-0 mb-3.5 text-lg font-bold">Ringkasan Pesanan</h2>
+              <div className="flex items-center justify-between text-xs sm:text-sm mb-2.5">
                 <span>Jumlah barang</span>
-                <strong>{itemCount} pcs ({items.length} jenis)</strong>
+                <strong className="text-right">{itemCount} pcs ({items.length} jenis)</strong>
               </div>
-              <div className="checkout-summary__row">
+              <div className="flex items-center justify-between text-xs sm:text-sm mb-2.5">
                 <span>Subtotal</span>
                 <strong>{formatRupiah(subtotal)}</strong>
               </div>
-              <div className="checkout-summary__row">
+              <div className="flex items-center justify-between text-xs sm:text-sm mb-2.5">
                 <span>Ongkos kirim</span>
-                {/* [EDIT BARIS INI] */}
                 <strong>{selectedCourier ? formatRupiah(shippingFee) : 'Pilih tujuan'}</strong>
               </div>
-              <div className="checkout-summary__total">
+              <div className="flex items-center justify-between text-sm sm:text-base my-3.5 pt-3 border-t border-ink/15 font-bold">
                 <span>Total tagihan</span>
-                {/* [EDIT BARIS INI] */}
-                <strong>{formatRupiah(subtotal + shippingFee)}</strong>
+                <strong className="text-lg text-ink">{formatRupiah(subtotal + shippingFee)}</strong>
               </div>
               {!isOpen ? (
                 <button
-                  className="checkout-button checkout-button--block checkout-button--closed"
+                  className="w-full min-h-[44px] flex items-center justify-center rounded-lg bg-[#d6deda] text-gray-500 font-semibold text-sm cursor-not-allowed"
                   type="button"
                   disabled
                 >
@@ -625,14 +667,16 @@ async function handleSubmit(event) {
                 </button>
               ) : (
                 <button
-                  className="checkout-button checkout-button--block"
+                  className="w-full min-h-[44px] flex items-center justify-center rounded-lg bg-red text-white font-bold text-sm hover:bg-red-dark transition-colors shadow-sm cursor-pointer disabled:opacity-50"
                   type="submit"
                   disabled={submitting || hasUnavailableItems}
                 >
                   {submitting ? 'Membuat Pesanan...' : 'Buat Pesanan'}
                 </button>
               )}
-              <Link className="checkout-summary__back" to="/keranjang">Kembali ke Keranjang</Link>
+              <Link className="block mt-3 text-center text-xs sm:text-sm font-semibold text-red hover:underline" to="/keranjang">
+                Kembali ke Keranjang
+              </Link>
             </aside>
           </form>
         )}

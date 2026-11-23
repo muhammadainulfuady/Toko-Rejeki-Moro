@@ -33,7 +33,7 @@ function loadEnv($envPath) {
 // Load backend/.env
 loadEnv(__DIR__ . '/../.env');
 
-$dbHost = getenv('DB_HOST') ?: 'localhost';
+$dbHost = getenv('DB_HOST') ?: '127.0.0.1';
 $dbPort = getenv('DB_PORT') ?: '3306';
 $dbName = getenv('DB_NAME') ?: 'tokorejekimoro';
 $dbUser = getenv('DB_USER') ?: 'root';

@@ -38,14 +38,23 @@ function broadcastStatus(isOpen) {
   }
 }
 
+let lastWarungFetch = 0
+let lastWarungStatus = null
+
 /**
  * Fetch status warung terbaru dari backend (GET /warung/status),
  * simpan ke localStorage, dan siarkan ke seluruh komponen.
  * @returns {Promise<boolean>} status_buka terbaru
  */
 export async function fetchWarungStatus() {
+  const now = Date.now()
+  if (lastWarungStatus !== null && now - lastWarungFetch < 5000) {
+    return lastWarungStatus
+  }
   const data = await api('/warung/status')
   const isOpen = Boolean(data.status_buka)
+  lastWarungFetch = now
+  lastWarungStatus = isOpen
   broadcastStatus(isOpen)
   return isOpen
 }

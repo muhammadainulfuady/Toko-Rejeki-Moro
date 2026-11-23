@@ -11,8 +11,6 @@ function EyeIcon({ off }) {
   )
 }
 
-// type="password" otomatis dapat tombol mata (tampilkan/sembunyikan).
-// Prop `error` berisi teks error. Pakai `invalid` kalau hanya ingin border merah tanpa teks.
 export default function InputField({ label, type = 'text', error, invalid, ...props }) {
   const id = useId()
   const [visible, setVisible] = useState(false)
@@ -20,19 +18,17 @@ export default function InputField({ label, type = 'text', error, invalid, ...pr
   const inputType = isPassword && visible ? 'text' : type
   const hasError = Boolean(error) || Boolean(invalid)
 
-  const classes = [
-    'field__input',
-    isPassword ? 'field__input--password' : '',
-    hasError ? 'field__input--error' : '',
-  ].join(' ')
-
   return (
-    <div className="field">
-      <label className="field__label" htmlFor={id}>{label}</label>
-      <div className="field__control">
+    <div className="flex flex-col gap-2">
+      <label className="text-sm sm:text-[0.95rem] font-medium text-ink" htmlFor={id}>
+        {label}
+      </label>
+      <div className="relative">
         <input
           id={id}
-          className={classes}
+          className={`w-full h-12 border-2 rounded-lg bg-white text-center text-[#111] outline-none transition-colors ${
+            isPassword ? 'px-12' : 'px-4'
+          } ${hasError ? 'border-red' : 'border-transparent focus:border-red'}`}
           type={inputType}
           aria-invalid={hasError ? 'true' : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
@@ -41,7 +37,7 @@ export default function InputField({ label, type = 'text', error, invalid, ...pr
         {isPassword && (
           <button
             type="button"
-            className="field__toggle"
+            className="absolute top-0 right-2 h-full w-10 flex items-center justify-center border-0 bg-transparent text-muted hover:text-ink cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-red"
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
           >
@@ -49,7 +45,11 @@ export default function InputField({ label, type = 'text', error, invalid, ...pr
           </button>
         )}
       </div>
-      {error && <p id={`${id}-error`} className="field__error" role="alert">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} className="m-0 text-xs sm:text-sm text-red font-medium" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

@@ -10,8 +10,6 @@ import { addCartItem, getCart, getCartCount } from '../services/cart.js'
 import { Link, useNavigate } from 'react-router-dom'  
 import { getSession, logout } from '../services/auth.js'  
 import { useWarungStatus } from '../services/warung.js'
-import '../styles/layout.css'
-import '../styles/beranda.css'
 import WhatsAppButton from "../components/WhatsAppButton";
 
  
@@ -43,6 +41,7 @@ export default function Beranda() {
   const navigate = useNavigate() // BARU
   const session = getSession()
   const isSeller = session?.role === 'penjual'
+  const isLoggedIn = Boolean(session)
   const [isOpen] = useWarungStatus()
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false) // BARU
@@ -71,7 +70,15 @@ export default function Beranda() {
         if (active) setLoading(false)
       })
 
-    if (!isSeller) {
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+
+    if (isLoggedIn && !isSeller) {
       getCart()
         .then((cartData) => {
           if (active) setCart(cartData)
@@ -84,7 +91,7 @@ export default function Beranda() {
     return () => {
       active = false
     }
-  }, [isSeller])
+  }, [isLoggedIn, isSeller])
 
   const keyword = search.trim().toLowerCase()
   const visible = products.filter(
@@ -96,6 +103,10 @@ export default function Beranda() {
   const cartCount = getCartCount(cart)
 
   async function addToCart(product) {
+    if (!session) {
+      navigate('/login')
+      return
+    }
     if (!product || product.stok <= 0) return
     setAddingProductId(product.id)
     setCartActionError('')
@@ -114,6 +125,7 @@ export default function Beranda() {
   function interceptLogoutClick(e) {
     const btn = e.target.closest('.navbar__actions .outline-btn')
     if (!btn) return
+    if (!session) return
     e.preventDefault()
     e.stopPropagation()
     setShowLogoutConfirm(true)
@@ -127,35 +139,43 @@ export default function Beranda() {
   }
 
   return (
-    <div className="page" onClickCapture={interceptLogoutClick}> {/* BARU: onClickCapture */}
-      <Navbar search={search} onSearchChange={setSearch} cartCount={cartCount} />
+    <div className="min-h-screen flex flex-col" onClickCapture={interceptLogoutClick}>
+      <Navbar
+        search={search}
+        onSearchChange={setSearch}
+        cartCount={cartCount}
+        onLogoutClick={() => setShowLogoutConfirm(true)}
+      />
 
-      <main className="container">
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-6">
         <HeroSection />
         <CategoryTabs categories={categories} active={category} onChange={setCategory} />
 
-        <section id="daftar-barang" className="catalog">
-          <h2 className="catalog__title">Daftar Barang</h2>
-          <p className="catalog__sub">
+        <section id="daftar-barang" className="scroll-mt-24">
+          <h2 className="m-0 text-2xl sm:text-3xl font-extrabold text-ink">Daftar Barang</h2>
+          <p className="mt-1 mb-5 text-sm sm:text-base text-muted">
             {category === 'Semua' ? 'Barang yang tersedia di warung' : `Kategori: ${category}`}
           </p>
 
           {!isOpen && <WarungClosedBanner />}
 
           {!isSeller && cartCount > 0 && isOpen && (
-            <Link className="catalog__cart-link" to="/keranjang">
+            <Link
+              className="inline-block mb-4 px-4 py-2 rounded-lg bg-red text-white font-semibold text-sm hover:bg-red-dark transition-colors"
+              to="/keranjang"
+            >
               Lihat keranjang ({cartCount})
             </Link>
           )}
-          {!isSeller && cartError && <p className="catalog__empty" role="alert">Keranjang tidak dapat dimuat: {cartError}</p>}
-          {!isSeller && cartActionError && <p className="catalog__empty" role="alert">{cartActionError}</p>}
+          {!isSeller && cartError && <p className="py-8 text-center text-red" role="alert">Keranjang tidak dapat dimuat: {cartError}</p>}
+          {!isSeller && cartActionError && <p className="py-8 text-center text-red" role="alert">{cartActionError}</p>}
 
           {loading ? (
-            <p className="catalog__empty">Memuat barang dari database...</p>
+            <p className="py-10 text-center text-muted">Memuat barang dari database...</p>
           ) : visible.length === 0 ? (
-            <p className="catalog__empty">Barang tidak ditemukan</p>
+            <p className="py-10 text-center text-muted">Barang tidak ditemukan</p>
           ) : (
-            <div className="grid">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {visible.map((p) => (
                 <ProductCard
                   key={p.id}

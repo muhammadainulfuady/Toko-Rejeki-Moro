@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { api } from '../services/api.js'
-import '../styles/whatsapp.css'
 
 function WhatsAppIcon() {
   return (
@@ -62,17 +61,17 @@ export default function FormNomorWhatsApp() {
   }
 
   return (
-    <section className="wa-card">
-      <div className="wa-card__icon">
+    <section className="flex items-center gap-5 flex-wrap mt-5 p-5 sm:p-6 bg-white border border-warung-border rounded-2xl">
+      <div className="shrink-0 w-[52px] h-[52px] flex items-center justify-center rounded-full bg-[#25d366] text-white">
         <WhatsAppIcon />
       </div>
 
-      <div className="wa-card__info">
-        <h2 className="wa-card__title">Nomor WhatsApp warung</h2>
-        <p className="wa-card__desc">
+      <div className="flex-1 basis-[260px] min-w-0">
+        <h2 className="m-0 mb-1 text-lg font-bold text-ink">Nomor WhatsApp warung</h2>
+        <p className="m-0 mb-1.5 text-sm text-warung-brown-light">
           Pembeli akan chat ke nomor ini lewat tombol WhatsApp di web.
         </p>
-        <p className="wa-card__current">
+        <p className="m-0 text-sm text-ink">
           {saatIni ? (
             <>
               Nomor saat ini: <strong>{saatIni.no_whatsapp_warung}</strong>
@@ -83,9 +82,9 @@ export default function FormNomorWhatsApp() {
         </p>
       </div>
 
-      <form className="wa-card__form" onSubmit={simpan}>
-        <label htmlFor="no-wa" className="wa-card__label">Nomor baru</label>
-        <div className="wa-card__row">
+      <form className="flex-1 basis-[320px] flex flex-col gap-1.5" onSubmit={simpan}>
+        <label htmlFor="no-wa" className="text-xs font-semibold text-ink">Nomor baru</label>
+        <div className="flex gap-2">
           <input
             id="no-wa"
             type="tel"
@@ -94,14 +93,19 @@ export default function FormNomorWhatsApp() {
             value={nomor}
             onChange={(e) => setNomor(e.target.value)}
             required
+            className="flex-1 min-w-0 h-[42px] px-3.5 border border-[#e3cfc2] rounded-lg focus:outline-red"
           />
-          <button type="submit" disabled={loading}>
+          <button
+            type="submit"
+            disabled={loading}
+            className="shrink-0 h-[42px] px-5 rounded-lg bg-red text-white font-semibold text-sm hover:bg-red-dark transition-colors disabled:opacity-50 cursor-pointer"
+          >
             {loading ? 'Menyimpan...' : 'Simpan nomor'}
           </button>
         </div>
         {pesan && (
           <p
-            className={error ? 'wa-card__msg wa-card__msg--error' : 'wa-card__msg'}
+            className={`m-0 text-xs font-medium ${error ? 'text-red' : 'text-green-600'}`}
             role="status"
           >
             {pesan}
