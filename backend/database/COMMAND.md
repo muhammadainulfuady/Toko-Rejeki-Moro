@@ -1,0 +1,1 @@
+  cmd /c "mysql -h reseau.proxy.rlwy.net -P 27975 -u root -psMacoQHBnEBbPhVigjbFWeXFtRXVPhzQ railway < tokorejekimoroNew.sql"
